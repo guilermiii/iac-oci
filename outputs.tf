@@ -3,6 +3,11 @@ output "load_balancer_public_ip" {
   description = "IP Público Fixo Reservado do Load Balancer (Blog do Zeca)"
 }
 
+output "load_balancer_id" {
+  value       = module.blog_do_zeca.load_balancer_id
+  description = "OCID do Load Balancer (Blog do Zeca)"
+}
+
 output "k8s_control_plane_private_ip" {
   value       = module.blog_do_zeca.control_plane_private_ip
   description = "IP Privado do nó Control Plane do Kubernetes"

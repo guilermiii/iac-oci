@@ -24,7 +24,7 @@ resource "oci_core_instance" "vault" {
   }
 
   lifecycle {
-    ignore_changes = [metadata]
+    ignore_changes = [metadata, source_details[0].source_id]
   }
 
   freeform_tags = {
@@ -58,7 +58,7 @@ resource "oci_core_instance" "vpn" {
   }
 
   lifecycle {
-    ignore_changes = [metadata]
+    ignore_changes = [metadata, source_details[0].source_id]
   }
 
   freeform_tags = {

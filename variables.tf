@@ -74,3 +74,15 @@ variable "duckdns_domain" {
   description = "Subdomínio DuckDNS para resolução dinâmica da VPN"
   default     = "guilermiii-vpn"
 }
+
+variable "ingress_http_nodeport" {
+  type        = number
+  description = "Porta NodePort do Ingress NGINX para tráfego HTTP"
+  default     = 32640
+}
+
+variable "ingress_https_nodeport" {
+  type        = number
+  description = "Porta NodePort do Ingress NGINX para tráfego HTTPS"
+  default     = 31029
+}

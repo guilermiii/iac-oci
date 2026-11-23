@@ -24,7 +24,7 @@ variable "ubuntu_x86_image_ocid" {
 }
 
 variable "ssh_public_key_value" {
-  type = string
+  type        = string
   description = "Valor da chave injetada"
 }
 

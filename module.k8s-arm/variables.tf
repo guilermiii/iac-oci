@@ -24,7 +24,7 @@ variable "ubuntu_arm_image_ocid" {
 }
 
 variable "ssh_public_key_value" {
-  type = string
+  type        = string
   description = "Valor da chave injetada"
 }
 
@@ -52,3 +52,16 @@ variable "boot_volume_size_in_gbs" {
   type        = number
   description = "Tamanho em GB do boot volume (ex: 50 conforme Always Free)"
 }
+
+variable "ingress_http_nodeport" {
+  type        = number
+  description = "Porta NodePort do Ingress NGINX para tráfego HTTP"
+  default     = 32640
+}
+
+variable "ingress_https_nodeport" {
+  type        = number
+  description = "Porta NodePort do Ingress NGINX para tráfego HTTPS"
+  default     = 31029
+}
+

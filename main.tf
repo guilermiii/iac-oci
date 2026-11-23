@@ -15,6 +15,8 @@ module "blog_do_zeca" {
   arm_ocpus               = 2
   arm_memory_in_gbs       = 12
   boot_volume_size_in_gbs = 50
+  ingress_http_nodeport   = var.ingress_http_nodeport
+  ingress_https_nodeport  = var.ingress_https_nodeport
 }
 
 # Módulo 2: Instâncias x86 Micro (Vault em Subnet Privada & VPN WireGuard em Subnet Pública)
