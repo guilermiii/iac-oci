@@ -114,3 +114,71 @@ resource "oci_core_network_security_group_security_rule" "ingress_ssh_bastion" {
     }
   }
 }
+
+# Regra de Ingress: Prometheus Node Exporter (porta 9100) restrito à Subnet Privada
+resource "oci_core_network_security_group_security_rule" "ingress_node_exporter" {
+  network_security_group_id = oci_core_network_security_group.k8s_nsg.id
+  direction                 = "INGRESS"
+  protocol                  = "6" # TCP
+  source_type               = "CIDR_BLOCK"
+  source                    = "10.0.2.0/24" # Subnet privada
+  stateless                 = false
+
+  tcp_options {
+    destination_port_range {
+      min = 9100
+      max = 9100
+    }
+  }
+}
+
+# Regra de Ingress: Kube-Proxy Metrics (porta 10249) restrito à Subnet Privada
+resource "oci_core_network_security_group_security_rule" "ingress_kube_proxy" {
+  network_security_group_id = oci_core_network_security_group.k8s_nsg.id
+  direction                 = "INGRESS"
+  protocol                  = "6" # TCP
+  source_type               = "CIDR_BLOCK"
+  source                    = "10.0.2.0/24" # Subnet privada
+  stateless                 = false
+
+  tcp_options {
+    destination_port_range {
+      min = 10249
+      max = 10249
+    }
+  }
+}
+
+# Regra de Ingress: Kube-Controller-Manager Metrics (porta 10257) restrito à Subnet Privada
+resource "oci_core_network_security_group_security_rule" "ingress_kube_controller_manager" {
+  network_security_group_id = oci_core_network_security_group.k8s_nsg.id
+  direction                 = "INGRESS"
+  protocol                  = "6" # TCP
+  source_type               = "CIDR_BLOCK"
+  source                    = "10.0.2.0/24" # Subnet privada
+  stateless                 = false
+
+  tcp_options {
+    destination_port_range {
+      min = 10257
+      max = 10257
+    }
+  }
+}
+
+# Regra de Ingress: Kube-Scheduler Metrics (porta 10259) restrito à Subnet Privada
+resource "oci_core_network_security_group_security_rule" "ingress_kube_scheduler" {
+  network_security_group_id = oci_core_network_security_group.k8s_nsg.id
+  direction                 = "INGRESS"
+  protocol                  = "6" # TCP
+  source_type               = "CIDR_BLOCK"
+  source                    = "10.0.2.0/24" # Subnet privada
+  stateless                 = false
+
+  tcp_options {
+    destination_port_range {
+      min = 10259
+      max = 10259
+    }
+  }
+}

@@ -76,17 +76,31 @@ apt-mark hold kubelet kubeadm kubectl
 
 systemctl enable kubelet
 
-# 7. Ajustar firewall nativo da OCI / iptables para permitir tráfego do cluster
+# 7. Ajustar firewall nativo da OCI / iptables para permitir tráfego do cluster de forma persistente
 if command -v ufw >/dev/null 2>&1; then
     ufw disable || true
 fi
 iptables -P INPUT ACCEPT
 iptables -P FORWARD ACCEPT
 iptables -P OUTPUT ACCEPT
-# Permitir tráfego interno da VCN e Pod Network antes das regras de bloqueio padrão da imagem OCI
-iptables -I INPUT 1 -s 10.0.0.0/16 -j ACCEPT
+
+# Tráfego da Pod Network (Flannel CNI)
 iptables -I INPUT 1 -s 10.244.0.0/16 -j ACCEPT
+
+# Portas de métricas do Prometheus, Node Exporter e Control Plane restritas à Subnet Privada (10.0.2.0/24)
+iptables -I INPUT 2 -p tcp -s 10.0.2.0/24 -m multiport --dports 9100,10249,10250,10257,10259 -m comment --comment "prometheus-node-exporter-controlplane-private" -j ACCEPT
+
+# Portas essenciais do cluster Kubernetes restritas à Subnet Privada (10.0.2.0/24)
+iptables -I INPUT 3 -p tcp -s 10.0.2.0/24 --dport 6443 -m comment --comment "k8s-apiserver" -j ACCEPT
+iptables -I INPUT 4 -p udp -s 10.0.2.0/24 --dport 8472 -m comment --comment "flannel-vxlan" -j ACCEPT
+iptables -I INPUT 5 -p tcp -s 10.0.2.0/24 -m multiport --dports 2379,2380 -m comment --comment "etcd" -j ACCEPT
+iptables -I INPUT 6 -p tcp -s 10.0.2.0/24 --dport 30000:32767 -m comment --comment "k8s-nodeports-internal" -j ACCEPT
+
+# Tráfego a partir da Subnet Pública (10.0.1.0/24 - Load Balancer) estritamente limitado a Web e NodePort
+iptables -I INPUT 7 -p tcp -s 10.0.1.0/24 -m multiport --dports 80,443,30000:32767 -m comment --comment "lb-ingress" -j ACCEPT
+
 iptables -I FORWARD 1 -j ACCEPT
+
 if command -v netfilter-persistent >/dev/null 2>&1; then
     netfilter-persistent save || true
 fi
