@@ -6,7 +6,7 @@ resource "oci_core_vcn" "main" {
   dns_label      = "ociblogvcn"
 }
 
-# Internet Gateway para tráfego público (Load Balancer)
+# Internet Gateway para tráfego público (Load Balancer e VPN)
 resource "oci_core_internet_gateway" "igw" {
   compartment_id = var.compartment_ocid
   vcn_id         = oci_core_vcn.main.id
@@ -14,11 +14,22 @@ resource "oci_core_internet_gateway" "igw" {
   enabled        = true
 }
 
-# NAT Gateway para permitir updates/bootstrap nas subnets privadas sem ingress público
+# NAT Gateway para permitir egress seguro nas subnets privadas sem ingress público
 resource "oci_core_nat_gateway" "nat_gw" {
   compartment_id = var.compartment_ocid
   vcn_id         = oci_core_vcn.main.id
   display_name   = "natgw-always-free"
+}
+
+# Service Gateway para comunicação privada e gratuita com serviços da OCI (OKE, OCIR, Object Storage)
+resource "oci_core_service_gateway" "service_gw" {
+  compartment_id = var.compartment_ocid
+  vcn_id         = oci_core_vcn.main.id
+  display_name   = "sgw-always-free"
+
+  services {
+    service_id = data.oci_core_services.all_oci_services.services[0].id
+  }
 }
 
 # Tabela de Roteamento para a Subnet Pública (0.0.0.0/0 -> Internet Gateway)
@@ -34,7 +45,7 @@ resource "oci_core_route_table" "public_route_table" {
   }
 }
 
-# Tabela de Roteamento para a Subnet Privada (0.0.0.0/0 -> NAT Gateway)
+# Tabela de Roteamento para as Subnets Privadas (OCI Services -> Service GW | 0.0.0.0/0 -> NAT GW)
 resource "oci_core_route_table" "private_route_table" {
   compartment_id = var.compartment_ocid
   vcn_id         = oci_core_vcn.main.id
@@ -45,9 +56,15 @@ resource "oci_core_route_table" "private_route_table" {
     destination_type  = "CIDR_BLOCK"
     network_entity_id = oci_core_nat_gateway.nat_gw.id
   }
+
+  route_rules {
+    destination       = data.oci_core_services.all_oci_services.services[0].cidr_block
+    destination_type  = "SERVICE_CIDR_BLOCK"
+    network_entity_id = oci_core_service_gateway.service_gw.id
+  }
 }
 
-# Security List para a Subnet Pública (Apenas portas Web para o Load Balancer)
+# Security List para a Subnet Pública (Portas Web para o Load Balancer gerenciado pelo OKE)
 resource "oci_core_security_list" "public_security_list" {
   compartment_id = var.compartment_ocid
   vcn_id         = oci_core_vcn.main.id
@@ -85,29 +102,48 @@ resource "oci_core_security_list" "public_security_list" {
   }
 }
 
-# Security List para a Subnet Privada (Comunicação interna segura e saída via NAT)
+# Security List para a Subnet Privada dos Workers OKE (Comunicação interna segura e saída via NAT/SGW)
 resource "oci_core_security_list" "private_security_list" {
   compartment_id = var.compartment_ocid
   vcn_id         = oci_core_vcn.main.id
   display_name   = "seclist-private-nodes"
 
-  # Egress total via NAT Gateway para updates de pacotes e imagens
+  # Egress total via NAT Gateway / Service Gateway / NFS privado
   egress_security_rules {
     destination = "0.0.0.0/0"
     protocol    = "all"
     stateless   = false
   }
 
-  # Ingress interno restrito estritamente à Subnet Privada (10.0.2.0/24) para K8s, Flannel e comunicação inter-nós
-  # Bloqueia completamente o tráfego originado da Subnet Pública / Instância VPN
+  # Ingress interno restrito à Subnet Privada (10.0.2.0/24) para comunicação inter-nós e Flannel
   ingress_security_rules {
     protocol  = "all"
     source    = "10.0.2.0/24"
     stateless = false
   }
+
+  # Ingress a partir da Subnet Privada do Endpoint OKE (10.0.3.0/28)
+  ingress_security_rules {
+    protocol  = "all"
+    source    = "10.0.3.0/28"
+    stateless = false
+  }
 }
 
-# Subnet Pública (Onde reside o Load Balancer com IP Fixo Reservado)
+# Security List mínima para a Subnet Privada da API do OKE (controle fino delegado à NSG oke_api_nsg)
+resource "oci_core_security_list" "oke_api_security_list" {
+  compartment_id = var.compartment_ocid
+  vcn_id         = oci_core_vcn.main.id
+  display_name   = "seclist-oke-api-private"
+
+  egress_security_rules {
+    destination = "0.0.0.0/0"
+    protocol    = "all"
+    stateless   = false
+  }
+}
+
+# Subnet Pública (Load Balancer gerenciado pelo OKE + x86-vpn)
 resource "oci_core_subnet" "public_subnet" {
   compartment_id             = var.compartment_ocid
   vcn_id                     = oci_core_vcn.main.id
@@ -119,7 +155,7 @@ resource "oci_core_subnet" "public_subnet" {
   prohibit_public_ip_on_vnic = false
 }
 
-# Subnet Privada (Onde residem os nós K8s ARM e instâncias x86, sem IP público)
+# Subnet Privada (Worker Node ARM do OKE e alvo do OCI Bastion, sem IP público)
 resource "oci_core_subnet" "private_subnet" {
   compartment_id             = var.compartment_ocid
   vcn_id                     = oci_core_vcn.main.id
@@ -128,6 +164,18 @@ resource "oci_core_subnet" "private_subnet" {
   dns_label                  = "subprivate"
   route_table_id             = oci_core_route_table.private_route_table.id
   security_list_ids          = [oci_core_security_list.private_security_list.id]
+  prohibit_public_ip_on_vnic = true
+}
+
+# Subnet Privada dedicada ao Kubernetes API Endpoint do OKE Basic Cluster
+resource "oci_core_subnet" "oke_api_subnet" {
+  compartment_id             = var.compartment_ocid
+  vcn_id                     = oci_core_vcn.main.id
+  cidr_block                 = "10.0.3.0/28"
+  display_name               = "subnet-oke-api"
+  dns_label                  = "subokeapi"
+  route_table_id             = oci_core_route_table.private_route_table.id
+  security_list_ids          = [oci_core_security_list.oke_api_security_list.id]
   prohibit_public_ip_on_vnic = true
 }
 

@@ -1,29 +1,29 @@
 output "load_balancer_public_ip" {
   value       = oci_core_public_ip.lb_fixed_ip.ip_address
-  description = "IP Público Fixo Reservado do Load Balancer"
+  description = "IP Público Fixo Reservado disponível para uso via spec.loadBalancerIP no OKE"
 }
 
-output "load_balancer_id" {
-  value       = oci_load_balancer_load_balancer.lb.id
-  description = "OCID do Load Balancer"
+output "oke_cluster_id" {
+  value       = oci_containerengine_cluster.oke.id
+  description = "OCID do OKE Basic Cluster"
 }
 
-output "control_plane_private_ip" {
-  value       = oci_core_instance.control_plane.private_ip
-  description = "IP Privado do nó Control Plane do Kubernetes"
+output "oke_kubernetes_version" {
+  value       = oci_containerengine_cluster.oke.kubernetes_version
+  description = "Versão do Kubernetes provisionada no OKE Basic Cluster"
 }
 
-output "control_plane_id" {
-  value       = oci_core_instance.control_plane.id
-  description = "OCID da instância Control Plane"
+output "oke_private_endpoint" {
+  value       = try(oci_containerengine_cluster.oke.endpoints[0].private_endpoint, null)
+  description = "Endpoint privado da API do Kubernetes no OKE (<ip>:6443)"
 }
 
-output "worker_private_ip" {
-  value       = oci_core_instance.worker.private_ip
-  description = "IP Privado do nó Worker do Kubernetes"
+output "oke_node_pool_id" {
+  value       = oci_containerengine_node_pool.arm_workers.id
+  description = "OCID do Node Pool ARM Always Free"
 }
 
-output "worker_id" {
-  value       = oci_core_instance.worker.id
-  description = "OCID da instância Worker"
+output "oke_worker_private_ips" {
+  value       = [for n in oci_containerengine_node_pool.arm_workers.nodes : n.private_ip]
+  description = "Lista de IPs privados dos worker nodes ARM no OKE"
 }

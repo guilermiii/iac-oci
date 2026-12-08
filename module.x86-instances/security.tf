@@ -1,36 +1,9 @@
-# Network Security Group dedicado para a instância Vault (Isolamento em Subnet Privada)
-resource "oci_core_network_security_group" "x86_nsg" {
-  compartment_id = var.compartment_ocid
-  vcn_id         = data.oci_core_subnet.selected.vcn_id
-  display_name   = "nsg-vault-private"
-}
-
 data "oci_core_subnet" "selected" {
   subnet_id = var.subnet_id
 }
 
-# Ingress Vault: Restrito estritamente à Subnet Privada (10.0.2.0/24) - Sem acesso da VPN pública
-resource "oci_core_network_security_group_security_rule" "vault_ingress_internal_only" {
-  network_security_group_id = oci_core_network_security_group.x86_nsg.id
-  direction                 = "INGRESS"
-  protocol                  = "all"
-  source_type               = "CIDR_BLOCK"
-  source                    = data.oci_core_subnet.selected.cidr_block
-  stateless                 = false
-}
-
-# Egress Vault: Liberado via NAT Gateway para instalação de pacotes e updates
-resource "oci_core_network_security_group_security_rule" "vault_egress_all" {
-  network_security_group_id = oci_core_network_security_group.x86_nsg.id
-  direction                 = "EGRESS"
-  protocol                  = "all"
-  destination_type          = "CIDR_BLOCK"
-  destination               = "0.0.0.0/0"
-  stateless                 = false
-}
-
 # ==============================================================================
-# Network Security Group dedicado para a instância VPN WireGuard (Subnet Pública)
+# Network Security Group dedicado para a instância VPN WireGuard + NFS (Subnet Pública)
 # ==============================================================================
 resource "oci_core_network_security_group" "vpn_nsg" {
   compartment_id = var.compartment_ocid
@@ -68,6 +41,23 @@ resource "oci_core_network_security_group_security_rule" "vpn_ingress_ssh_bastio
     destination_port_range {
       min = 22
       max = 22
+    }
+  }
+}
+
+# Ingress NFSv4 (TCP 2049): Restrito estritamente à Subnet Privada dos workers OKE (10.0.2.0/24)
+resource "oci_core_network_security_group_security_rule" "vpn_ingress_nfs_from_oke" {
+  network_security_group_id = oci_core_network_security_group.vpn_nsg.id
+  direction                 = "INGRESS"
+  protocol                  = "6" # TCP
+  source_type               = "CIDR_BLOCK"
+  source                    = data.oci_core_subnet.selected.cidr_block
+  stateless                 = false
+
+  tcp_options {
+    destination_port_range {
+      min = 2049
+      max = 2049
     }
   }
 }

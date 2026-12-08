@@ -1,16 +1,16 @@
 variable "compartment_ocid" {
   type        = string
-  description = "OCID do Compartment para as instâncias x86"
+  description = "OCID do Compartment para a instância x86"
 }
 
 variable "availability_domain_name" {
   type        = string
-  description = "Nome do Availability Domain para provisionamento das instâncias x86"
+  description = "Nome do Availability Domain para provisionamento da instância x86 e do Block Volume NFS"
 }
 
 variable "subnet_id" {
   type        = string
-  description = "OCID da Subnet Privada para alocação da instância Vault (sem IP público)"
+  description = "OCID da Subnet Privada (referência de CIDR para liberar SSH do Bastion e NFSv4 dos workers OKE)"
 }
 
 variable "public_subnet_id" {
@@ -20,22 +20,12 @@ variable "public_subnet_id" {
 
 variable "ubuntu_x86_image_ocid" {
   type        = string
-  description = "OCID da imagem oficial Ubuntu 24.04 LTS x86_64 para as instâncias Micro"
+  description = "OCID da imagem oficial Ubuntu 24.04 LTS x86_64 para a instância Micro"
 }
 
 variable "ssh_public_key_value" {
   type        = string
-  description = "Valor da chave injetada"
-}
-
-##variable "ssh_public_key_path" {
-##  type        = string
-##  description = "Caminho no filesystem para o arquivo da chave SSH pública"
-##}
-
-variable "tag_vault" {
-  type        = string
-  description = "Tag de identificação do projeto para a instância Vault (vault)"
+  description = "Chave pública SSH injetada na instância"
 }
 
 variable "tag_vpn" {
@@ -57,5 +47,12 @@ variable "duckdns_domain" {
 
 variable "boot_volume_size_in_gbs" {
   type        = number
-  description = "Tamanho em GB do boot volume (ex: 50 conforme Always Free)"
+  description = "Tamanho em GB do boot volume (50 GB)"
+  default     = 50
+}
+
+variable "nfs_volume_size_in_gbs" {
+  type        = number
+  description = "Tamanho em GB do segundo disco (Block Volume) dedicado ao compartilhamento NFS privado (50 GB)"
+  default     = 50
 }

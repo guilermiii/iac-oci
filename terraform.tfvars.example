@@ -2,20 +2,23 @@
 # Copie este arquivo para terraform.tfvars e preencha com seus dados reais:
 # cp terraform.tfvars.example terraform.tfvars
 
-compartment_ocid    = "ocid1.compartment.oc1..aaaaaaaaxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-region              = "sa-saopaulo-1"
-oci_config_profile  = "DEFAULT"
-ssh_public_key_path = "~/.ssh/id_rsa.pub"
+tenancy_ocid         = "ocid1.tenancy.oc1..aaaaaaaaxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+compartment_ocid     = "ocid1.compartment.oc1..aaaaaaaaxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+region               = "sa-saopaulo-1"
+oci_config_profile   = "DEFAULT"
+ssh_public_key_value = "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQ..."
 
 # Tags exigidas
-tag_project_arm   = "Blog-do-Zeca"
-tag_project_vault = "vault"
-tag_project_vpn   = "VpnManagement"
+tag_project_arm = "Cluster K8s"
+tag_project_vpn = "VpnManagement"
+
+# Versão do OKE (deixe vazio para selecionar automaticamente a mais recente)
+oke_kubernetes_version = ""
 
 # OCI Bastion Allow List
 bastion_client_cidr_block_allow_list = ["0.0.0.0/0"]
 
-# Controle de Instâncias x86 Micro (Vault & VPN)
+# Controle da instância x86 Micro (VPN WireGuard + Servidor NFS 50 GB)
 enable_x86_instances = true
 
 # DuckDNS DDNS (Secrets)

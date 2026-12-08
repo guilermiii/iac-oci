@@ -23,31 +23,31 @@ variable "oci_config_profile" {
 
 variable "ssh_public_key_value" {
   type        = string
-  description = "Valor da chave injetada nas instancias"
+  description = "Valor da chave pública SSH injetada nas instâncias e worker nodes"
 }
 
 variable "auth" {
   type        = string
-  description = "Tipo de autenticação"
+  description = "Tipo de autenticação do provider OCI"
   default     = "SecurityToken"
 }
 
 variable "tag_project_arm" {
   type        = string
-  description = "Valor da tag Project para as instâncias ARM"
+  description = "Valor da tag Project para o cluster OKE ARM"
   default     = "Cluster K8s"
-}
-
-variable "tag_project_vault" {
-  type        = string
-  description = "Valor da tag Project para a instância x86 Vault (ex: vault)"
-  default     = "vault"
 }
 
 variable "tag_project_vpn" {
   type        = string
-  description = "Valor da tag Project para a instância x86 VPN (ex: VpnManagement)"
+  description = "Valor da tag Project para a instância x86 VPN / NFS (ex: VpnManagement)"
   default     = "VpnManagement"
+}
+
+variable "oke_kubernetes_version" {
+  type        = string
+  description = "Versão do Kubernetes no OKE (ex: v1.31.1). Deixe vazio para descoberta automática da versão mais recente."
+  default     = ""
 }
 
 variable "bastion_client_cidr_block_allow_list" {
@@ -58,7 +58,7 @@ variable "bastion_client_cidr_block_allow_list" {
 
 variable "enable_x86_instances" {
   type        = bool
-  description = "Controla o provisionamento das instâncias x86 Micro (Vault e VPN). Mantenha false caso o limite Always Free de 2 instâncias Micro já esteja em uso no tenancy."
+  description = "Controla o provisionamento da instância x86 Micro (VPN WireGuard + servidor NFS privado)."
   default     = true
 }
 
@@ -73,16 +73,4 @@ variable "duckdns_domain" {
   type        = string
   description = "Subdomínio DuckDNS para resolução dinâmica da VPN"
   default     = "guilermiii-vpn"
-}
-
-variable "ingress_http_nodeport" {
-  type        = number
-  description = "Porta NodePort do Ingress NGINX para tráfego HTTP"
-  default     = 32640
-}
-
-variable "ingress_https_nodeport" {
-  type        = number
-  description = "Porta NodePort do Ingress NGINX para tráfego HTTPS"
-  default     = 31029
 }

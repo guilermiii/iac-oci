@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Utilitário de Conexão SSH via OCI Bastion Service
-# Conecta com segurança às instâncias na Subnet Privada sem expor IPs públicos,
-# utilizando OpenSSH ProxyCommand nativo (sem daemons locais ou conflitos de porta).
+# Utilitário de Conexão SSH e Túnel OKE API via OCI Bastion Service
+# Conecta com segurança às instâncias e ao endpoint privado do OKE sem expor
+# IPs públicos de gerenciamento, utilizando OpenSSH ProxyCommand / Port-Forward.
 # ==============================================================================
 
 set -euo pipefail
@@ -28,21 +28,20 @@ while [[ $# -gt 0 ]]; do
             echo "Uso: $0 [-i caminho_chave] <alvo> [comando_opcional...]"
             echo ""
             echo "Alvos disponíveis:"
-            echo "  controlplane (ou cp) : Nó Control Plane do Kubernetes"
-            echo "  worker               : Nó Worker do Kubernetes"
-            echo "  vault                : Instância x86 HashiCorp Vault"
-            echo "  vpn                  : Instância x86 VPN Management"
+            echo "  oke-api (ou kubeapi) : Abre túnel local 127.0.0.1:6443 -> OKE Private API Endpoint"
+            echo "  worker               : Nó Worker ARM do OKE (Oracle Linux - usuário opc)"
+            echo "  vpn                  : Instância x86 VPN Management / NFS (Ubuntu - usuário ubuntu)"
             echo ""
             echo "Opções:"
             echo "  -i, --identity <path> : Especifica caminho da chave privada SSH (padrão: ~/.ssh/id_rsa ou \$OCI_SSH_KEY)"
             echo "  -h, --help            : Exibe esta ajuda"
             echo ""
             echo "Exemplos:"
-            echo "  $0 controlplane                     # Conexão interativa ao shell"
-            echo "  $0 controlplane kubectl get nodes   # Executa comando remoto diretamente"
-            echo "  $0 worker uptime                    # Executa comando no Worker"
-            echo "  $0 -i ~/.ssh/minha_chave vault      # Conexão especificando chave customizada"
-            echo "  $0 vpn                              # Conexão interativa à VPN"
+            echo "  $0 oke-api                    # Abre túnel local para kubectl (porta 6443)"
+            echo "  $0 worker                     # Conexão SSH interativa ao Worker OKE"
+            echo "  $0 worker uptime              # Executa comando remoto no Worker OKE"
+            echo "  $0 vpn                        # Conexão SSH interativa à instância VPN/NFS"
+            echo "  $0 -i ~/.ssh/minha_chave vpn  # Conexão especificando chave customizada"
             exit 0
             ;;
         *)
@@ -96,21 +95,30 @@ if [[ -z "${BASTION_ID}" ]]; then
 fi
 
 TARGET_IP=""
+TARGET_PORT=22
+SSH_USER="ubuntu"
+MODE="ssh"
+
 case "${TARGET}" in
-    controlplane|cp)
-        TARGET_IP=$(terraform -chdir="${ROOT_DIR}" output -raw k8s_control_plane_private_ip 2>/dev/null || true)
+    oke-api|kubeapi)
+        RAW_ENDPOINT=$(terraform -chdir="${ROOT_DIR}" output -raw oke_private_endpoint 2>/dev/null || true)
+        TARGET_IP="${RAW_ENDPOINT%%:*}"
+        TARGET_PORT="${RAW_ENDPOINT##*:}"
+        if [[ -z "${TARGET_PORT}" || "${TARGET_PORT}" == "${TARGET_IP}" ]]; then
+            TARGET_PORT=6443
+        fi
+        MODE="tunnel"
         ;;
     worker)
-        TARGET_IP=$(terraform -chdir="${ROOT_DIR}" output -raw k8s_worker_private_ip 2>/dev/null || true)
-        ;;
-    vault)
-        TARGET_IP=$(terraform -chdir="${ROOT_DIR}" output -raw vault_private_ip 2>/dev/null || true)
+        TARGET_IP=$(terraform -chdir="${ROOT_DIR}" output -json oke_worker_private_ips 2>/dev/null | jq -r '.[0] // empty' || true)
+        SSH_USER="opc"
         ;;
     vpn)
         TARGET_IP=$(terraform -chdir="${ROOT_DIR}" output -raw vpn_private_ip 2>/dev/null || true)
+        SSH_USER="ubuntu"
         ;;
     *)
-        echo "❌ Alvo inválido: ${TARGET}. Alvos suportados: controlplane, worker, vault, vpn."
+        echo "❌ Alvo inválido: ${TARGET}. Alvos suportados: oke-api, worker, vpn."
         exit 1
         ;;
 esac
@@ -120,7 +128,7 @@ if [[ -z "${TARGET_IP}" ]]; then
     exit 1
 fi
 
-echo "🎯 Alvo: ${TARGET} (${TARGET_IP})"
+echo "🎯 Alvo: ${TARGET} (${TARGET_IP}:${TARGET_PORT})"
 
 # Obter token normalizado da chave pública local (tipo e base64) para comparação
 LOCAL_PUB_TOKEN=$(awk '{print $1, $2}' "${SSH_PUB_KEY}")
@@ -128,15 +136,16 @@ LOCAL_PUB_TOKEN=$(awk '{print $1, $2}' "${SSH_PUB_KEY}")
 # Função para criar uma nova sessão no Bastion
 create_bastion_session() {
     local target_ip="$1"
-    local session_name="ssh-${TARGET}-$(date +%s)"
-    echo "🚀 Criando nova sessão Port-Forwarding no Bastion..." >&2
+    local target_port="$2"
+    local session_name="pf-${TARGET}-${target_port}-$(date +%s)"
+    echo "🚀 Criando nova sessão Port-Forwarding no Bastion (${target_ip}:${target_port})..." >&2
     local session_json
     session_json=$(oci bastion session create-port-forwarding \
         --bastion-id "${BASTION_ID}" \
         --display-name "${session_name}" \
         --ssh-public-key-file "${SSH_PUB_KEY}" \
         --target-private-ip "${target_ip}" \
-        --target-port 22 \
+        --target-port "${target_port}" \
         --session-ttl 10800)
 
     local new_id
@@ -157,17 +166,19 @@ create_bastion_session() {
         sleep 2
     done
 
-    # Pausa de estabilização pós-ativação: necessária para propagação da chave nos daemons do Bastion
     echo "⏳ Aguardando sincronização da chave SSH no cluster do Bastion (5s)..." >&2
     sleep 5
 
     echo "${new_id}"
 }
 
-# 1. Verificar se já existe uma sessão ACTIVE compatível para este IP no Bastion
+# 1. Verificar se já existe uma sessão ACTIVE compatível para este IP e porta no Bastion
 echo "🔍 Verificando sessões ativas no Bastion..."
 ACTIVE_SESSIONS=$(oci bastion session list --bastion-id "${BASTION_ID}" --session-lifecycle-state ACTIVE 2>/dev/null || echo '{"data":[]}')
-MATCHING_SESSION_IDS=$(echo "${ACTIVE_SESSIONS}" | jq -r '.data[]? | select(."target-resource-details"."target-resource-private-ip-address" == "'"${TARGET_IP}"'") | .id')
+MATCHING_SESSION_IDS=$(echo "${ACTIVE_SESSIONS}" | jq -r \
+    --arg ip "${TARGET_IP}" \
+    --argjson port "${TARGET_PORT}" \
+    '.data[]? | select(."target-resource-details"."target-resource-private-ip-address" == $ip and ."target-resource-details"."target-resource-port" == $port) | .id')
 
 SESSION_ID=""
 IS_REUSED_SESSION=0
@@ -184,7 +195,7 @@ for cand_id in ${MATCHING_SESSION_IDS}; do
 done
 
 if [[ -z "${SESSION_ID}" ]]; then
-    SESSION_ID=$(create_bastion_session "${TARGET_IP}")
+    SESSION_ID=$(create_bastion_session "${TARGET_IP}" "${TARGET_PORT}")
     IS_REUSED_SESSION=0
 fi
 
@@ -206,9 +217,43 @@ if [[ -z "${BASTION_USER_HOST}" || "${BASTION_USER_HOST}" != *"@"* ]]; then
     exit 1
 fi
 
-echo "🟢 Configurando túnel seguro com ProxyCommand..."
+# Modo Túnel para OKE Private API Endpoint (porta 6443)
+if [[ "${MODE}" == "tunnel" ]]; then
+    echo "🟢 Abrindo túnel seguro 127.0.0.1:${TARGET_PORT} -> ${TARGET_IP}:${TARGET_PORT} via Bastion..."
+    echo "💡 Em outro terminal, execute: kubectl --server=https://127.0.0.1:${TARGET_PORT} --insecure-skip-tls-verify get nodes"
+    echo "⏹️  Pressione Ctrl+C para encerrar o túnel."
 
-# Construir comandos com opções defensivas de SSH
+    MAX_TUNNEL_RETRIES=5
+    for ((attempt=1; attempt<=MAX_TUNNEL_RETRIES; attempt++)); do
+        set +e
+        ssh -i "${SSH_KEY}" \
+            -o "IdentitiesOnly=yes" \
+            -o "StrictHostKeyChecking=accept-new" \
+            -o "UserKnownHostsFile=/dev/null" \
+            -o "ConnectTimeout=10" \
+            -o "ServerAliveInterval=30" \
+            -o "ServerAliveCountMax=3" \
+            -o "ExitOnForwardFailure=yes" \
+            -N -L "127.0.0.1:${TARGET_PORT}:${TARGET_IP}:${TARGET_PORT}" \
+            -p 22 "${BASTION_USER_HOST}"
+        SSH_EXIT=$?
+        set -e
+
+        if [[ "${SSH_EXIT}" -eq 0 || "${SSH_EXIT}" -eq 130 ]]; then
+            exit 0
+        fi
+        if [[ "${attempt}" -lt "${MAX_TUNNEL_RETRIES}" ]]; then
+            echo "⏳ Aguardando propagação da chave no Bastion... Tentativa ${attempt}/${MAX_TUNNEL_RETRIES}. Tentando novamente em 3s..."
+            sleep 3
+        else
+            echo "❌ Erro: Não foi possível estabelecer o túnel após ${MAX_TUNNEL_RETRIES} tentativas (exit=${SSH_EXIT})."
+            exit "${SSH_EXIT}"
+        fi
+    done
+fi
+
+echo "🟢 Configurando túnel SSH seguro com ProxyCommand (usuário: ${SSH_USER})..."
+
 PROXY_CMD="ssh -i ${SSH_KEY} -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=/dev/null -o ConnectTimeout=10 -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o LogLevel=ERROR -W %h:%p -p 22 ${BASTION_USER_HOST}"
 
 SSH_BASE_ARGS=(
@@ -230,7 +275,7 @@ PROBE_DELAY=3
 CONNECTED=0
 
 for ((attempt=1; attempt<=MAX_PROBE_RETRIES; attempt++)); do
-    if ssh "${SSH_BASE_ARGS[@]}" -o BatchMode=yes "ubuntu@${TARGET_IP}" "true" 2>/dev/null; then
+    if ssh "${SSH_BASE_ARGS[@]}" -o BatchMode=yes "${SSH_USER}@${TARGET_IP}" "true" 2>/dev/null; then
         CONNECTED=1
         break
     fi
@@ -241,7 +286,7 @@ done
 # Se a sessão reaproveitada falhou após os retries, invalida e recria uma sessão limpa
 if [[ "${CONNECTED}" -ne 1 && "${IS_REUSED_SESSION}" -eq 1 ]]; then
     echo "⚠️ A sessão reaproveitada não respondeu à autenticação da chave. Criando uma sessão nova e limpa..."
-    SESSION_ID=$(create_bastion_session "${TARGET_IP}")
+    SESSION_ID=$(create_bastion_session "${TARGET_IP}" "${TARGET_PORT}")
     BASTION_USER_HOST=$(get_bastion_host "${SESSION_ID}")
     PROXY_CMD="ssh -i ${SSH_KEY} -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=/dev/null -o ConnectTimeout=10 -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o LogLevel=ERROR -W %h:%p -p 22 ${BASTION_USER_HOST}"
     SSH_BASE_ARGS=(
@@ -257,7 +302,7 @@ if [[ "${CONNECTED}" -ne 1 && "${IS_REUSED_SESSION}" -eq 1 ]]; then
     )
 
     for ((attempt=1; attempt<=MAX_PROBE_RETRIES; attempt++)); do
-        if ssh "${SSH_BASE_ARGS[@]}" -o BatchMode=yes "ubuntu@${TARGET_IP}" "true" 2>/dev/null; then
+        if ssh "${SSH_BASE_ARGS[@]}" -o BatchMode=yes "${SSH_USER}@${TARGET_IP}" "true" 2>/dev/null; then
             CONNECTED=1
             break
         fi
@@ -277,8 +322,8 @@ echo "✅ Autenticação confirmada!"
 # 3. Execução do comando ou início da sessão interativa
 if [[ $# -gt 0 ]]; then
     echo "▶️ Executando comando remoto..."
-    exec ssh "${SSH_BASE_ARGS[@]}" "ubuntu@${TARGET_IP}" "$@"
+    exec ssh "${SSH_BASE_ARGS[@]}" "${SSH_USER}@${TARGET_IP}" "$@"
 else
     echo "✨ Sessão interativa iniciada em ${TARGET} (digite 'exit' para sair):"
-    exec ssh "${SSH_BASE_ARGS[@]}" "ubuntu@${TARGET_IP}"
+    exec ssh "${SSH_BASE_ARGS[@]}" "${SSH_USER}@${TARGET_IP}"
 fi
