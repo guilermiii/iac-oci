@@ -1,3 +1,5 @@
+assets/
+docs/
 # Local .terraform directories
 **/.terraform/*
 
