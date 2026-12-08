@@ -16,13 +16,13 @@ O projeto adota os mais elevados padrões de **segurança em nuvem**: autentica�
 ## 🏗️ Arquitetura da Solução
 
 <p align="center">
-  <a href="assets/architecture-dark-2026.svg" target="_blank" title="Clique para abrir o diagrama vetorial em tela cheia">
+  <a href="https://raw.githubusercontent.com/guilermiii/iac-oci/main/assets/architecture-dark-2026.svg" target="_blank" title="Clique na imagem para ampliar">
     <img src="assets/architecture-dark-2026.svg" alt="Arquitetura OCI Always Free 2026 com OKE Basic Cluster, Worker ARM64, x86-vpn com NFSv4 e GitOps OIDC" width="100%">
   </a>
 </p>
 
 <p align="center">
-  <sub><i>💡 Diagrama vetorial SVG animado em Dark Canvas — clique na imagem para abrir em tela cheia com zoom nativo.</i></sub>
+  <sub><i>Clique na imagem para ampliar.</i></sub>
 </p>
 
 ### Orçamento de Recursos (Always Free 2026)
@@ -157,7 +157,8 @@ oci-iac/
 │   ├── security.tf                 # NSG vpn_nsg (WireGuard UDP 51820, SSH Bastion, NFSv4 2049)
 │   └── variables.tf                # Variáveis de entrada do módulo x86
 ├── scripts/
-│   └── ssh-connect.sh              # SSH (worker/vpn) e túnel OKE Private API (oke-api) via Bastion
+│   ├── oke-kubectl.sh              # Wrapper kubectl com auto-start do túnel OKE em background
+│   └── ssh-connect.sh              # SSH (worker/vpn) e túnel OKE Private API (start/status/stop) via Bastion
 ├── backend.tf                      # Backend nativo OCI Object Storage com state locking
 ├── bastion.tf                      # OCI Bastion Service gerenciado (Always Free)
 ├── datasources.tf                  # Descoberta dinâmica de ADs, OCI Services e Ubuntu x86
@@ -174,17 +175,23 @@ oci-iac/
 
 ## 💻 Acesso Administrativo e `kubectl` via OCI Bastion
 
-Nenhuma porta SSH (TCP 22) nem a API do Kubernetes (TCP 6443) são expostas para a internet. Todo acesso administrativo é intermediado pelo **OCI Bastion Service** através do script [`scripts/ssh-connect.sh`](file:///home/guilermiii/github/oci-iac/scripts/ssh-connect.sh):
+Nenhuma porta SSH (TCP 22) nem a API do Kubernetes (TCP 6443) são expostas para a internet. Todo acesso administrativo é intermediado pelo **OCI Bastion Service** através dos scripts [`scripts/ssh-connect.sh`](file:///home/guilermiii/github/oci-iac/scripts/ssh-connect.sh) e [`scripts/oke-kubectl.sh`](file:///home/guilermiii/github/oci-iac/scripts/oke-kubectl.sh):
 
 ```bash
 # 1. Gerar kubeconfig do OKE (executar uma vez)
 $(terraform output -raw oke_kubeconfig_command)
 
-# 2. Abrir túnel local 127.0.0.1:6443 -> OKE Private API Endpoint (Terminal 1)
-./scripts/ssh-connect.sh oke-api
+# 2. Operar o cluster com auto-start do túnel em background (sem travar terminal!)
+./scripts/oke-kubectl.sh get nodes -o wide
+./scripts/oke-kubectl.sh get pods -A
 
-# 3. Operar o cluster pelo túnel local (Terminal 2)
-kubectl --server=https://127.0.0.1:6443 --insecure-skip-tls-verify get nodes -o wide
+# Dica: crie um alias no seu ~/.bashrc ou ~/.zshrc
+# alias koke='/caminho/para/oci-iac/scripts/oke-kubectl.sh'
+
+# 3. Controlar manualmente o túnel em background (ControlMaster, TTL até 3h)
+./scripts/ssh-connect.sh oke-api start    # sobe o túnel em background e libera o terminal
+./scripts/ssh-connect.sh oke-api status   # verifica se o túnel está ativo
+./scripts/ssh-connect.sh oke-api stop     # encerra o túnel com segurança
 
 # 4. Conectar via SSH ao Worker Node ARM do OKE (Oracle Linux 9.8 — usuário opc)
 ./scripts/ssh-connect.sh worker

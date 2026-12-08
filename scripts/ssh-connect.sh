@@ -2,15 +2,17 @@
 # ==============================================================================
 # Utilitário de Conexão SSH e Túnel OKE API via OCI Bastion Service
 # Conecta com segurança às instâncias e ao endpoint privado do OKE sem expor
-# IPs públicos de gerenciamento, utilizando OpenSSH ProxyCommand / Port-Forward.
+# IPs públicos de gerenciamento, utilizando OpenSSH ProxyCommand / ControlMaster.
 # ==============================================================================
 
 set -euo pipefail
 
 export OCI_CLI_SUPPRESS_FILE_PERMISSIONS_WARNING=True
 
-# Configuração da chave SSH padrão (pode ser sobrescrita via OCI_SSH_KEY ou flag -i)
+# Configuração da chave SSH padrão e socket ControlMaster do túnel OKE
 SSH_KEY="${OCI_SSH_KEY:-${HOME}/.ssh/id_rsa}"
+CONTROL_SOCKET="${OCI_OKE_CONTROL_SOCKET:-${HOME}/.ssh/oci-oke-api.sock}"
+LOCAL_OKE_PORT="${OCI_OKE_LOCAL_PORT:-6443}"
 
 # Processar argumentos da linha de comando
 while [[ $# -gt 0 ]]; do
@@ -25,10 +27,13 @@ while [[ $# -gt 0 ]]; do
             fi
             ;;
         -h|--help)
-            echo "Uso: $0 [-i caminho_chave] <alvo> [comando_opcional...]"
+            echo "Uso: $0 [-i caminho_chave] <alvo> [subcomando|comando_opcional...]"
             echo ""
             echo "Alvos disponíveis:"
-            echo "  oke-api (ou kubeapi) : Abre túnel local 127.0.0.1:6443 -> OKE Private API Endpoint"
+            echo "  oke-api start        : Sobe túnel 127.0.0.1:${LOCAL_OKE_PORT} -> OKE Private API em background (ControlMaster)"
+            echo "  oke-api status       : Verifica se o túnel OKE em background está ativo"
+            echo "  oke-api stop         : Encerra o túnel OKE em background"
+            echo "  oke-api (ou kubeapi) : Abre túnel em primeiro plano (Ctrl+C para encerrar)"
             echo "  worker               : Nó Worker ARM do OKE (Oracle Linux - usuário opc)"
             echo "  vpn                  : Instância x86 VPN Management / NFS (Ubuntu - usuário ubuntu)"
             echo ""
@@ -37,11 +42,11 @@ while [[ $# -gt 0 ]]; do
             echo "  -h, --help            : Exibe esta ajuda"
             echo ""
             echo "Exemplos:"
-            echo "  $0 oke-api                    # Abre túnel local para kubectl (porta 6443)"
+            echo "  $0 oke-api start              # Sobe túnel em background e devolve o terminal"
+            echo "  $0 oke-api status             # Verifica estado do túnel"
+            echo "  $0 oke-api stop               # Encerra túnel em background"
             echo "  $0 worker                     # Conexão SSH interativa ao Worker OKE"
-            echo "  $0 worker uptime              # Executa comando remoto no Worker OKE"
             echo "  $0 vpn                        # Conexão SSH interativa à instância VPN/NFS"
-            echo "  $0 -i ~/.ssh/minha_chave vpn  # Conexão especificando chave customizada"
             exit 0
             ;;
         *)
@@ -59,6 +64,63 @@ if [[ -z "${TARGET}" ]]; then
 fi
 
 shift || true
+
+# Helpers rápidos de ControlMaster para o túnel OKE
+is_tunnel_active() {
+    [[ -S "${CONTROL_SOCKET}" ]] \
+        && ssh -S "${CONTROL_SOCKET}" -O check dummy >/dev/null 2>&1 \
+        && (echo >/dev/tcp/127.0.0.1/"${LOCAL_OKE_PORT}") 2>/dev/null
+}
+
+# Atalho instantâneo para oke-api status / stop / start (quando já ativo)
+TUNNEL_ACTION="fg"
+if [[ "${TARGET}" == "oke-api" || "${TARGET}" == "kubeapi" ]]; then
+    if [[ $# -gt 0 ]]; then
+        case "$1" in
+            start|stop|status|fg)
+                TUNNEL_ACTION="$1"
+                shift
+                ;;
+            *)
+                echo "❌ Subcomando inválido para '${TARGET}': $1. Use: start, stop, status ou fg."
+                exit 1
+                ;;
+        esac
+    fi
+
+    if [[ "${TUNNEL_ACTION}" == "status" ]]; then
+        if is_tunnel_active; then
+            echo "🟢 Túnel OKE ativo em 127.0.0.1:${LOCAL_OKE_PORT} (socket: ${CONTROL_SOCKET})."
+            exit 0
+        else
+            echo "🔴 Túnel OKE inativo."
+            exit 1
+        fi
+    fi
+
+    if [[ "${TUNNEL_ACTION}" == "stop" ]]; then
+        if [[ -S "${CONTROL_SOCKET}" ]]; then
+            ssh -S "${CONTROL_SOCKET}" -O exit dummy >/dev/null 2>&1 || true
+            rm -f "${CONTROL_SOCKET}"
+            echo "⏹️  Túnel OKE encerrado com sucesso."
+        else
+            echo "ℹ️  Nenhum túnel OKE ativo encontrado."
+        fi
+        exit 0
+    fi
+
+    if [[ "${TUNNEL_ACTION}" == "start" ]]; then
+        if is_tunnel_active; then
+            echo "⚡ Túnel OKE já está ativo em 127.0.0.1:${LOCAL_OKE_PORT} (socket: ${CONTROL_SOCKET})."
+            exit 0
+        fi
+        # Limpar socket obsoleto caso a sessão anterior tenha expirado
+        if [[ -S "${CONTROL_SOCKET}" ]]; then
+            ssh -S "${CONTROL_SOCKET}" -O exit dummy >/dev/null 2>&1 || true
+            rm -f "${CONTROL_SOCKET}"
+        fi
+    fi
+fi
 
 SSH_PUB_KEY="${SSH_KEY}.pub"
 
@@ -219,8 +281,56 @@ fi
 
 # Modo Túnel para OKE Private API Endpoint (porta 6443)
 if [[ "${MODE}" == "tunnel" ]]; then
-    echo "🟢 Abrindo túnel seguro 127.0.0.1:${TARGET_PORT} -> ${TARGET_IP}:${TARGET_PORT} via Bastion..."
-    echo "💡 Em outro terminal, execute: kubectl --server=https://127.0.0.1:${TARGET_PORT} --insecure-skip-tls-verify get nodes"
+    if [[ "${TUNNEL_ACTION}" == "start" ]]; then
+        echo "🟢 Iniciando túnel em background 127.0.0.1:${LOCAL_OKE_PORT} -> ${TARGET_IP}:${TARGET_PORT} (ControlMaster)..."
+        MAX_TUNNEL_RETRIES=5
+        STARTED=0
+
+        for ((attempt=1; attempt<=MAX_TUNNEL_RETRIES; attempt++)); do
+            rm -f "${CONTROL_SOCKET}"
+            if ssh -f -N -M -S "${CONTROL_SOCKET}" \
+                -i "${SSH_KEY}" \
+                -o "IdentitiesOnly=yes" \
+                -o "StrictHostKeyChecking=accept-new" \
+                -o "UserKnownHostsFile=/dev/null" \
+                -o "ConnectTimeout=10" \
+                -o "ServerAliveInterval=30" \
+                -o "ServerAliveCountMax=3" \
+                -o "ExitOnForwardFailure=yes" \
+                -o "BatchMode=yes" \
+                -L "127.0.0.1:${LOCAL_OKE_PORT}:${TARGET_IP}:${TARGET_PORT}" \
+                -p 22 "${BASTION_USER_HOST}" 2>/dev/null; then
+                STARTED=1
+                break
+            fi
+            if [[ "${attempt}" -lt "${MAX_TUNNEL_RETRIES}" ]]; then
+                echo "⏳ Aguardando propagação da chave no Bastion... Tentativa ${attempt}/${MAX_TUNNEL_RETRIES}. Tentando novamente em 3s..."
+                sleep 3
+            fi
+        done
+
+        if [[ "${STARTED}" -ne 1 ]]; then
+            echo "❌ Erro: Não foi possível iniciar o túnel em background após ${MAX_TUNNEL_RETRIES} tentativas."
+            exit 1
+        fi
+
+        # Validar que a porta local está respondendo
+        for _ in $(seq 1 10); do
+            if is_tunnel_active; then
+                echo "✅ Túnel OKE ativo em background (127.0.0.1:${LOCAL_OKE_PORT}, TTL até 3h)."
+                echo "💡 Use './scripts/oke-kubectl.sh get nodes' ou './scripts/ssh-connect.sh oke-api stop' para encerrar."
+                exit 0
+            fi
+            sleep 1
+        done
+
+        echo "❌ Erro: O túnel SSH subiu mas a porta 127.0.0.1:${LOCAL_OKE_PORT} não respondeu."
+        exit 1
+    fi
+
+    # Modo foreground (padrão sem subcomando)
+    echo "🟢 Abrindo túnel seguro 127.0.0.1:${LOCAL_OKE_PORT} -> ${TARGET_IP}:${TARGET_PORT} via Bastion..."
+    echo "💡 Em outro terminal, execute: ./scripts/oke-kubectl.sh get nodes"
     echo "⏹️  Pressione Ctrl+C para encerrar o túnel."
 
     MAX_TUNNEL_RETRIES=5
@@ -234,7 +344,7 @@ if [[ "${MODE}" == "tunnel" ]]; then
             -o "ServerAliveInterval=30" \
             -o "ServerAliveCountMax=3" \
             -o "ExitOnForwardFailure=yes" \
-            -N -L "127.0.0.1:${TARGET_PORT}:${TARGET_IP}:${TARGET_PORT}" \
+            -N -L "127.0.0.1:${LOCAL_OKE_PORT}:${TARGET_IP}:${TARGET_PORT}" \
             -p 22 "${BASTION_USER_HOST}"
         SSH_EXIT=$?
         set -e
