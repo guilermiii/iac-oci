@@ -15,69 +15,15 @@ O projeto adota os mais elevados padrões de **segurança em nuvem**: autentica�
 
 ## 🏗️ Arquitetura da Solução
 
-<details open>
-<summary><b>🔍 Topologia Lógica de Rede (Always Free 2026)</b></summary>
+<p align="center">
+  <a href="assets/architecture-dark-2026.svg" target="_blank" title="Clique para abrir o diagrama vetorial em tela cheia">
+    <img src="assets/architecture-dark-2026.svg" alt="Arquitetura OCI Always Free 2026 com OKE Basic Cluster, Worker ARM64, x86-vpn com NFSv4 e GitOps OIDC" width="100%">
+  </a>
+</p>
 
-```mermaid
-flowchart TD
-    subgraph Clients ["🌐 Internet / Acesso Externo"]
-        Users["Usuários Finais (Web)"]
-        DevOps["Administrador / DevOps (Bastion SSH & kubectl)"]
-        Notebook["Notebook Admin (Peer WireGuard 10.200.0.2)"]
-        OnPremise["Servidor On-Premise (Peer WireGuard 10.200.0.3)"]
-        DuckDNS["DuckDNS Service (DDNS Sync)"]
-    end
-
-    subgraph OCI ["☁️ Oracle Cloud Infrastructure (Always Free 2026)"]
-        subgraph VCN ["VCN: 10.0.0.0/16"]
-            subgraph PublicSubnet ["Subnet Pública (10.0.1.0/24)"]
-                LB["Load Balancer Gerenciado pelo OKE CCM<br/>Flexible 10 Mbps ou NLB ($0)<br/>IP Público Fixo Reservado"]
-                VPN["x86-vpn (VM.Standard.E2.1.Micro)<br/>Boot 50GB + Block Volume NFS 50GB<br/>WireGuard UDP 51820 + NFSv4 TCP 2049"]
-                IGW["Internet Gateway"]
-            end
-
-            subgraph OKEApiSubnet ["Subnet Privada OKE API (10.0.3.0/28)"]
-                OKEAPI["OKE Basic Control Plane ($0)<br/>Endpoint Privado (TCP 6443 / 12250)"]
-            end
-
-            subgraph BastionService ["Serviço Gerenciado OCI"]
-                Bastion["OCI Bastion Service<br/>(Port-Forwarding SSH & Kube API)"]
-            end
-
-            subgraph PrivateSubnet ["Subnet Privada Workers (10.0.2.0/24)"]
-                NAT["NAT Gateway (Egress Internet)"]
-                SGW["Service Gateway (OCI Services / OCIR)"]
-                Worker["OKE Node Pool (1x VM.Standard.A1.Flex)<br/>2 OCPUs | 12GB RAM | 50GB Boot<br/>Oracle Linux 9.8 ARM64 (OKE)"]
-            end
-        end
-
-        subgraph Storage ["OCI Object Storage"]
-            TFLock["Bucket: tf-state-lock-blog<br/>(Remote State & State Locking)"]
-        end
-    end
-
-    Users -->|"HTTP / HTTPS"| LB
-    LB -->|"NodePorts 30000-32767"| Worker
-
-    Notebook <-->|"WireGuard UDP 51820"| VPN
-    OnPremise <-->|"WireGuard UDP 51820"| VPN
-    VPN -->|"Update DDNS a cada 5 min (HTTPS)"| DuckDNS
-
-    Worker -->|"NFSv4 TCP 2049"| VPN
-    Worker <-->|"TCP 6443 / 12250 / 10250"| OKEAPI
-
-    DevOps -->|"Sessão Transitória"| Bastion
-    Bastion -.->|"TCP 6443 (kubectl)"| OKEAPI
-    Bastion -.->|"SSH Porta 22"| Worker
-    Bastion -.->|"SSH Porta 22"| VPN
-
-    Worker --> NAT --> IGW
-    Worker --> SGW
-    OKEAPI --> SGW
-    VPN -->|"Egress Direto"| IGW
-```
-
-</details>
+<p align="center">
+  <sub><i>💡 Diagrama vetorial SVG animado em Dark Canvas — clique na imagem para abrir em tela cheia com zoom nativo.</i></sub>
+</p>
 
 ### Orçamento de Recursos (Always Free 2026)
 

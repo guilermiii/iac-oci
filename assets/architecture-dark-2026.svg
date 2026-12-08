@@ -1,0 +1,454 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 940" width="1600" height="940" role="img" aria-label="OCI Always Free 2026 Architecture Diagram">
+  <defs>
+    <!-- Canvas & Card Gradients -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070B14"/>
+      <stop offset="50%" stop-color="#0B1120"/>
+      <stop offset="100%" stop-color="#090D18"/>
+    </linearGradient>
+
+    <radialGradient id="glowPurple" cx="15%" cy="15%" r="40%">
+      <stop offset="0%" stop-color="#7C3AED" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#7C3AED" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="glowBlue" cx="55%" cy="65%" r="45%">
+      <stop offset="0%" stop-color="#2563EB" stop-opacity="0.13"/>
+      <stop offset="100%" stop-color="#2563EB" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="glowEmerald" cx="80%" cy="30%" r="35%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="cardDark" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#131C31" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#0D1424" stop-opacity="0.96"/>
+    </linearGradient>
+
+    <linearGradient id="cardBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#132240" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#0E172A" stop-opacity="0.98"/>
+    </linearGradient>
+
+    <linearGradient id="cardEmerald" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0E2424" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#0B1722" stop-opacity="0.98"/>
+    </linearGradient>
+
+    <linearGradient id="cardIndigo" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#191A3B" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#0F1429" stop-opacity="0.98"/>
+    </linearGradient>
+
+    <linearGradient id="ociBadge" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#EA580C"/>
+      <stop offset="100%" stop-color="#DC2626"/>
+    </linearGradient>
+
+    <!-- Dot Grid Pattern -->
+    <pattern id="dotGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.1" fill="#1E293B" opacity="0.75"/>
+    </pattern>
+
+    <!-- Arrowhead Markers -->
+    <marker id="arrowPurple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#A855F7"/>
+    </marker>
+    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#38BDF8"/>
+    </marker>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#60A5FA"/>
+    </marker>
+    <marker id="arrowEmerald" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#34D399"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#F59E0B"/>
+    </marker>
+    <marker id="arrowSlate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#94A3B8"/>
+    </marker>
+
+    <!-- Soft Drop Shadow -->
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <style>
+    .title { font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif; font-weight: 700; fill: #F8FAFC; }
+    .subtitle { font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif; font-weight: 400; fill: #94A3B8; }
+    .section-title { font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif; font-weight: 600; fill: #E2E8F0; font-size: 14px; }
+    .card-title { font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif; font-weight: 600; fill: #F1F5F9; font-size: 14px; }
+    .card-sub { font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif; font-weight: 400; fill: #94A3B8; font-size: 11.5px; }
+    .mono { font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace; font-size: 11px; fill: #CBD5E1; }
+    .pill-text { font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; font-weight: 600; font-size: 10.5px; }
+    .edge-label { font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; font-weight: 600; font-size: 10.5px; }
+    .flow-fast { stroke-dasharray: 7 6; animation: dashFlow 1.4s linear infinite; }
+    .flow-med { stroke-dasharray: 8 7; animation: dashFlow 2.2s linear infinite; }
+    .flow-slow { stroke-dasharray: 6 6; animation: dashFlow 3.0s linear infinite; }
+    @keyframes dashFlow {
+      from { stroke-dashoffset: 26; }
+      to { stroke-dashoffset: 0; }
+    }
+  </style>
+
+  <!-- Background Canvas -->
+  <rect width="1600" height="940" fill="url(#bgGrad)"/>
+  <rect width="1600" height="940" fill="url(#dotGrid)"/>
+  <rect width="1600" height="940" fill="url(#glowPurple)"/>
+  <rect width="1600" height="940" fill="url(#glowBlue)"/>
+  <rect width="1600" height="940" fill="url(#glowEmerald)"/>
+
+  <!-- ==================== TOP HEADER ==================== -->
+  <text x="36" y="42" class="title" font-size="22">OCI Always Free Architecture (2026)</text>
+  <text x="36" y="64" class="subtitle" font-size="13">OKE Basic Cluster (Private API) • ARM64 Worker • WireGuard Hub &amp; Private NFSv4 • Keyless OIDC CI/CD</text>
+
+  <!-- Header Quota Pills -->
+  <g transform="translate(1038, 28)">
+    <rect x="0" y="0" width="176" height="28" rx="14" fill="#064E3B" fill-opacity="0.55" stroke="#10B981" stroke-width="1"/>
+    <circle cx="15" cy="14" r="4" fill="#34D399"/>
+    <text x="27" y="18" class="pill-text" fill="#6EE7B7">OKE Control Plane: $0</text>
+
+    <rect x="188" y="0" width="166" height="28" rx="14" fill="#1E3A8A" fill-opacity="0.55" stroke="#3B82F6" stroke-width="1"/>
+    <circle cx="203" cy="14" r="4" fill="#60A5FA"/>
+    <text x="215" y="18" class="pill-text" fill="#93C5FD">ARM: 2 OCPU / 12 GB</text>
+
+    <rect x="366" y="0" width="160" height="28" rx="14" fill="#4C1D95" fill-opacity="0.55" stroke="#8B5CF6" stroke-width="1"/>
+    <circle cx="381" cy="14" r="4" fill="#C084FC"/>
+    <text x="393" y="18" class="pill-text" fill="#DDD6FE">Disk: 150 / 200 GB</text>
+  </g>
+
+  <!-- ==================== LEFT COLUMN: CI/CD & EXTERNAL ==================== -->
+  <!-- Card: GitHub Actions -->
+  <g filter="url(#shadow)">
+    <rect x="36" y="112" width="262" height="122" rx="14" fill="url(#cardDark)" stroke="#7C3AED" stroke-opacity="0.7" stroke-width="1.3"/>
+    <!-- GitHub / OIDC Icon -->
+    <circle cx="66" cy="144" r="15" fill="#2E1065" stroke="#A855F7" stroke-width="1.2"/>
+    <path d="M66 135 a9 9 0 0 0 -2.8 17.5 c.45.08.62-.2.62-.43 v-1.5 c-2.5.54-3.03-1.2-3.03-1.2 -.41-1.04-1-1.32-1-1.32 -.82-.56.06-.55.06-.55 .9.06 1.38.93 1.38.93 .8 1.38 2.1.98 2.62.75 .08-.58.31-.98.57-1.2 -2-.23-4.1-1-4.1-4.45 0-.98.35-1.78.93-2.41 -.1-.23-.4-1.15.09-2.38 0 0 .76-.24 2.48.92 a8.6 8.6 0 0 1 4.52 0 c1.72-1.16 2.48-.92 2.48-.92 .49 1.23.19 2.15.09 2.38 .58.63.93 1.43.93 2.41 0 3.46-2.1 4.22-4.11 4.44 .32.28.61.83.61 1.67 v2.48 c0 .24.16.52.62.43 A9 9 0 0 0 66 135 z" fill="#E9D5FF"/>
+    <text x="92" y="143" class="card-title">GitHub Actions CI/CD</text>
+    <text x="92" y="160" class="card-sub">Keyless Federation (main)</text>
+    <rect x="52" y="178" width="230" height="24" rx="6" fill="#2E1065" fill-opacity="0.65" stroke="#9333EA" stroke-opacity="0.6"/>
+    <text x="167" y="194" text-anchor="middle" class="pill-text" fill="#E9D5FF">OIDC Token Exchange • UPST 60m</text>
+    <text x="167" y="220" text-anchor="middle" class="card-sub">Zero static API keys in repository</text>
+  </g>
+
+  <!-- Card: Terraform Engine -->
+  <g filter="url(#shadow)">
+    <rect x="36" y="282" width="262" height="106" rx="14" fill="url(#cardDark)" stroke="#6366F1" stroke-opacity="0.7" stroke-width="1.3"/>
+    <!-- Terraform Icon -->
+    <rect x="51" y="302" width="30" height="30" rx="8" fill="#1E1B4B" stroke="#818CF8" stroke-width="1.2"/>
+    <polygon points="59,308 66,312 66,320 59,316" fill="#A5B4FC"/>
+    <polygon points="67,312 74,316 74,324 67,320" fill="#818CF8"/>
+    <polygon points="67,321 74,325 74,331 67,327" fill="#6366F1"/>
+    <text x="92" y="317" class="card-title">Terraform Engine</text>
+    <text x="92" y="334" class="card-sub">OCI Provider v9 • Modular IaC</text>
+    <text x="52" y="366" class="mono">module.k8s-arm  +  module.x86</text>
+  </g>
+
+  <!-- Card: Web Users -->
+  <g filter="url(#shadow)">
+    <rect x="36" y="454" width="262" height="104" rx="14" fill="url(#cardDark)" stroke="#0EA5E9" stroke-opacity="0.7" stroke-width="1.3"/>
+    <circle cx="66" cy="488" r="15" fill="#082F49" stroke="#38BDF8" stroke-width="1.2"/>
+    <circle cx="66" cy="488" r="8" fill="none" stroke="#7DD3FC" stroke-width="1.4"/>
+    <ellipse cx="66" cy="488" rx="3.8" ry="8" fill="none" stroke="#7DD3FC" stroke-width="1.2"/>
+    <line x1="58" y1="488" x2="74" y2="488" stroke="#7DD3FC" stroke-width="1.2"/>
+    <text x="92" y="486" class="card-title">Internet / Web Users</text>
+    <text x="92" y="503" class="card-sub">External HTTPS / HTTP Traffic</text>
+    <rect x="52" y="520" width="230" height="24" rx="6" fill="#082F49" fill-opacity="0.7" stroke="#0284C7" stroke-opacity="0.6"/>
+    <text x="167" y="536" text-anchor="middle" class="pill-text" fill="#7DD3FC">TCP 443 (TLS) / TCP 80 → Fixed IP</text>
+  </g>
+
+  <!-- Card: Remote Peers & DuckDNS -->
+  <g filter="url(#shadow)">
+    <rect x="36" y="614" width="262" height="176" rx="14" fill="url(#cardEmerald)" stroke="#10B981" stroke-opacity="0.7" stroke-width="1.3"/>
+    <circle cx="66" cy="648" r="15" fill="#064E3B" stroke="#34D399" stroke-width="1.2"/>
+    <path d="M66 639 l7 3 v5 c0 4.2-3 7.4-7 8.8 -4-1.4-7-4.6-7-8.8 v-5 z" fill="none" stroke="#6EE7B7" stroke-width="1.5"/>
+    <text x="92" y="646" class="card-title">WireGuard Peers &amp; DDNS</text>
+    <text x="92" y="663" class="card-sub">Isolated P2P Overlay (10.200.0.0/24)</text>
+
+    <rect x="52" y="680" width="230" height="26" rx="6" fill="#064E3B" fill-opacity="0.45" stroke="#059669" stroke-opacity="0.5"/>
+    <text x="64" y="697" class="mono">Notebook    → 10.200.0.2/32</text>
+
+    <rect x="52" y="712" width="230" height="26" rx="6" fill="#064E3B" fill-opacity="0.45" stroke="#059669" stroke-opacity="0.5"/>
+    <text x="64" y="729" class="mono">On-Premise  → 10.200.0.3/32</text>
+
+    <rect x="52" y="746" width="230" height="26" rx="6" fill="#0F172A" fill-opacity="0.8" stroke="#334155"/>
+    <text x="64" y="763" class="mono" fill="#6EE7B7">DuckDNS     → Sync every 5 min</text>
+  </g>
+
+  <!-- ==================== CENTER COLUMN: OCI VCN 10.0.0.0/16 ==================== -->
+  <g filter="url(#shadow)">
+    <rect x="352" y="96" width="896" height="752" rx="18" fill="#0C1322" fill-opacity="0.82" stroke="#334155" stroke-width="1.5"/>
+  </g>
+
+  <!-- VCN Header -->
+  <text x="376" y="128" class="title" font-size="16">Oracle Cloud Infrastructure</text>
+  <text x="598" y="128" class="mono" fill="#94A3B8">VCN: 10.0.0.0/16  •  Region: sa-saopaulo-1</text>
+  <rect x="1114" y="110" width="112" height="24" rx="12" fill="url(#ociBadge)"/>
+  <text x="1170" y="126" text-anchor="middle" class="pill-text" fill="#FFFFFF">ALWAYS FREE</text>
+
+  <!-- === PUBLIC SUBNET (10.0.1.0/24) === -->
+  <rect x="376" y="148" width="848" height="222" rx="14" fill="#111A2E" fill-opacity="0.72" stroke="#38BDF8" stroke-opacity="0.4" stroke-width="1.2"/>
+  <text x="394" y="172" class="section-title" fill="#7DD3FC">Public Subnet (10.0.1.0/24)</text>
+  <text x="596" y="172" class="card-sub">Route: 0.0.0.0/0 → Internet Gateway</text>
+
+  <!-- Node: Internet Gateway -->
+  <rect x="394" y="190" width="132" height="160" rx="12" fill="url(#cardDark)" stroke="#475569" stroke-width="1.2"/>
+  <circle cx="460" cy="232" r="20" fill="#1E293B" stroke="#38BDF8" stroke-width="1.2"/>
+  <path d="M451 236 a6 6 0 0 1 1-11.8 a8 8 0 0 1 15.2-1.2 a5.5 5.5 0 0 1 1.8 10.8 z" fill="none" stroke="#7DD3FC" stroke-width="1.6"/>
+  <text x="460" y="274" text-anchor="middle" class="card-title">Internet</text>
+  <text x="460" y="291" text-anchor="middle" class="card-title">Gateway</text>
+  <text x="460" y="316" text-anchor="middle" class="card-sub">igw-always-free</text>
+  <text x="460" y="334" text-anchor="middle" class="pill-text" fill="#38BDF8">HTTP / UDP</text>
+
+  <!-- Node: Reserved Public IP -->
+  <rect x="550" y="190" width="142" height="160" rx="12" fill="url(#cardDark)" stroke="#0EA5E9" stroke-opacity="0.7" stroke-width="1.2"/>
+  <circle cx="621" cy="232" r="20" fill="#082F49" stroke="#38BDF8" stroke-width="1.2"/>
+  <circle cx="621" cy="232" r="6" fill="#38BDF8"/>
+  <circle cx="621" cy="232" r="12" fill="none" stroke="#7DD3FC" stroke-dasharray="3 3" stroke-width="1.4"/>
+  <text x="621" y="274" text-anchor="middle" class="card-title">Reserved IP</text>
+  <text x="621" y="292" text-anchor="middle" class="mono" fill="#7DD3FC">Fixed Public IP</text>
+  <text x="621" y="314" text-anchor="middle" class="card-sub">pip-blog-do-zeca</text>
+  <text x="621" y="334" text-anchor="middle" class="pill-text" fill="#34D399">Preserved ($0)</text>
+
+  <!-- Node: OKE-Managed Load Balancer -->
+  <rect x="716" y="190" width="186" height="160" rx="12" fill="url(#cardBlue)" stroke="#38BDF8" stroke-opacity="0.8" stroke-width="1.4"/>
+  <circle cx="809" cy="230" r="20" fill="#0C4A6E" stroke="#38BDF8" stroke-width="1.3"/>
+  <circle cx="801" cy="230" r="3.2" fill="#7DD3FC"/>
+  <circle cx="817" cy="221" r="3.2" fill="#7DD3FC"/>
+  <circle cx="817" cy="239" r="3.2" fill="#7DD3FC"/>
+  <line x1="804" y1="229" x2="814" y2="222" stroke="#7DD3FC" stroke-width="1.5"/>
+  <line x1="804" y1="231" x2="814" y2="238" stroke="#7DD3FC" stroke-width="1.5"/>
+  <text x="809" y="271" text-anchor="middle" class="card-title">OKE Load Balancer</text>
+  <text x="809" y="289" text-anchor="middle" class="card-sub">Managed by OCI CCM</text>
+  <rect x="734" y="302" width="150" height="22" rx="6" fill="#082F49" stroke="#0284C7" stroke-opacity="0.8"/>
+  <text x="809" y="317" text-anchor="middle" class="pill-text" fill="#7DD3FC">NLB / Flex 10 Mbps ($0)</text>
+  <text x="809" y="340" text-anchor="middle" class="card-sub">loadBalancerIP Annotation</text>
+
+  <!-- Node: x86-vpn + NFSv4 Server -->
+  <rect x="932" y="190" width="274" height="160" rx="12" fill="url(#cardEmerald)" stroke="#10B981" stroke-opacity="0.85" stroke-width="1.5"/>
+  <rect x="948" y="205" width="32" height="32" rx="8" fill="#064E3B" stroke="#34D399" stroke-width="1.2"/>
+  <rect x="957" y="214" width="14" height="14" rx="2" fill="none" stroke="#6EE7B7" stroke-width="1.5"/>
+  <line x1="964" y1="210" x2="964" y2="214" stroke="#6EE7B7" stroke-width="1.4"/>
+  <line x1="964" y1="228" x2="964" y2="232" stroke="#6EE7B7" stroke-width="1.4"/>
+  <line x1="953" y1="221" x2="957" y2="221" stroke="#6EE7B7" stroke-width="1.4"/>
+  <line x1="971" y1="221" x2="975" y2="221" stroke="#6EE7B7" stroke-width="1.4"/>
+
+  <text x="992" y="220" class="card-title">x86-vpn (E2.1.Micro)</text>
+  <text x="992" y="236" class="card-sub">Ubuntu 24.04 • 50 GB Boot</text>
+
+  <rect x="948" y="250" width="242" height="24" rx="6" fill="#064E3B" fill-opacity="0.55" stroke="#10B981" stroke-opacity="0.5"/>
+  <text x="960" y="266" class="pill-text" fill="#6EE7B7">WireGuard Hub (UDP 51820) + DuckDNS</text>
+
+  <rect x="948" y="282" width="242" height="54" rx="8" fill="#0F172A" fill-opacity="0.85" stroke="#34D399" stroke-dasharray="4 3" stroke-opacity="0.7"/>
+  <text x="960" y="301" class="pill-text" fill="#A7F3D0">Block Volume: 50 GB (/srv/nfs/k8s)</text>
+  <text x="960" y="318" class="mono" fill="#94A3B8">NFSv4 TCP 2049 ← 10.0.2.0/24 only</text>
+  <text x="960" y="331" class="card-sub">NSG + iptables + /etc/exports</text>
+
+  <!-- === PRIVATE SUBNETS ROW === -->
+  <!-- Private Workers Subnet (10.0.2.0/24) -->
+  <rect x="376" y="406" width="516" height="420" rx="14" fill="#10182B" fill-opacity="0.8" stroke="#3B82F6" stroke-opacity="0.45" stroke-width="1.2"/>
+  <text x="394" y="430" class="section-title" fill="#93C5FD">Private Subnet (10.0.2.0/24)</text>
+  <text x="588" y="430" class="card-sub">Zero Public IP • Bastion Target</text>
+
+  <!-- OKE Worker Node Pool Card -->
+  <rect x="394" y="448" width="480" height="232" rx="14" fill="url(#cardBlue)" stroke="#3B82F6" stroke-width="1.6"/>
+  <!-- K8s Wheel Icon -->
+  <circle cx="430" cy="486" r="20" fill="#1E3A8A" stroke="#60A5FA" stroke-width="1.3"/>
+  <polygon points="430,472 442,479 442,493 430,500 418,493 418,479" fill="none" stroke="#93C5FD" stroke-width="1.6"/>
+  <circle cx="430" cy="486" r="4" fill="#60A5FA"/>
+  <line x1="430" y1="472" x2="430" y2="482" stroke="#93C5FD" stroke-width="1.3"/>
+  <line x1="442" y1="479" x2="433.5" y2="484" stroke="#93C5FD" stroke-width="1.3"/>
+  <line x1="442" y1="493" x2="433.5" y2="488" stroke="#93C5FD" stroke-width="1.3"/>
+  <line x1="430" y1="500" x2="430" y2="490" stroke="#93C5FD" stroke-width="1.3"/>
+  <line x1="418" y1="493" x2="426.5" y2="488" stroke="#93C5FD" stroke-width="1.3"/>
+  <line x1="418" y1="479" x2="426.5" y2="484" stroke="#93C5FD" stroke-width="1.3"/>
+
+  <text x="462" y="482" class="title" font-size="16">OKE ARM64 Worker Node Pool</text>
+  <text x="462" y="500" class="card-sub">pool-arm-always-free  •  Oracle Linux 9.8 (aarch64)</text>
+
+  <rect x="708" y="466" width="148" height="24" rx="12" fill="#1D4ED8" fill-opacity="0.55" stroke="#60A5FA"/>
+  <text x="782" y="482" text-anchor="middle" class="pill-text" fill="#DBEAFE">VM.Standard.A1.Flex</text>
+
+  <!-- Worker Specs Grid -->
+  <rect x="412" y="520" width="140" height="58" rx="8" fill="#0B1324" stroke="#1E40AF" stroke-opacity="0.8"/>
+  <text x="482" y="542" text-anchor="middle" class="title" font-size="15" fill="#93C5FD">1 Node</text>
+  <text x="482" y="562" text-anchor="middle" class="card-sub">2 OCPUs • 12 GB RAM</text>
+
+  <rect x="564" y="520" width="140" height="58" rx="8" fill="#0B1324" stroke="#1E40AF" stroke-opacity="0.8"/>
+  <text x="634" y="542" text-anchor="middle" class="title" font-size="15" fill="#93C5FD">50 GB Boot</text>
+  <text x="634" y="562" text-anchor="middle" class="card-sub">Kubernetes v1.37.1</text>
+
+  <rect x="716" y="520" width="140" height="58" rx="8" fill="#0B1324" stroke="#1E40AF" stroke-opacity="0.8"/>
+  <text x="786" y="542" text-anchor="middle" class="title" font-size="15" fill="#93C5FD">Flannel CNI</text>
+  <text x="786" y="562" text-anchor="middle" class="card-sub">Pods 10.244.0.0/16</text>
+
+  <!-- Worker Ports & Capabilities -->
+  <rect x="412" y="594" width="444" height="68" rx="8" fill="#091020" stroke="#334155"/>
+  <text x="426" y="616" class="pill-text" fill="#60A5FA">NSG (nsg-blog-do-zeca-k8s) Zero-Trust Rules:</text>
+  <text x="424" y="635" class="mono" font-size="9.8">• Ingress: 30000-32767 &amp; 10256 (LB) | 10250 (OKE) | 22 (Bastion)</text>
+  <text x="424" y="652" class="mono" font-size="9.8">• Egress:  NAT GW (Internet) | Service GW (OCI) | NFSv4 2049 (VPN)</text>
+
+  <!-- Bottom Private Gateways -->
+  <rect x="394" y="704" width="232" height="102" rx="12" fill="url(#cardDark)" stroke="#475569" stroke-width="1.2"/>
+  <text x="412" y="732" class="card-title">NAT Gateway</text>
+  <text x="412" y="750" class="mono" fill="#94A3B8">natgw-always-free</text>
+  <text x="412" y="772" class="card-sub">0.0.0.0/0 Secure Outbound</text>
+  <text x="412" y="790" class="pill-text" fill="#94A3B8">Updates &amp; Container Pulls</text>
+
+  <rect x="642" y="704" width="232" height="102" rx="12" fill="url(#cardDark)" stroke="#6366F1" stroke-opacity="0.7" stroke-width="1.2"/>
+  <text x="660" y="732" class="card-title">Service Gateway</text>
+  <text x="660" y="750" class="mono" fill="#A5B4FC">sgw-always-free ($0)</text>
+  <text x="660" y="772" class="card-sub">Private OCI Backbone</text>
+  <text x="660" y="790" class="pill-text" fill="#A5B4FC">OKE Control • OCIR • OS</text>
+
+  <!-- Private OKE API Subnet (10.0.3.0/28) -->
+  <rect x="916" y="406" width="308" height="274" rx="14" fill="#131630" fill-opacity="0.82" stroke="#818CF8" stroke-opacity="0.55" stroke-width="1.3"/>
+  <text x="934" y="430" class="section-title" fill="#C7D2FE">OKE API Subnet (10.0.3.0/28)</text>
+  <text x="934" y="446" class="card-sub">Private Regional Subnet</text>
+
+  <rect x="934" y="462" width="272" height="200" rx="12" fill="url(#cardIndigo)" stroke="#818CF8" stroke-width="1.5"/>
+  <text x="952" y="492" class="title" font-size="15.5">OKE Basic Control Plane</text>
+  <rect x="952" y="504" width="166" height="22" rx="11" fill="#064E3B" fill-opacity="0.75" stroke="#10B981"/>
+  <text x="1035" y="519" text-anchor="middle" class="pill-text" fill="#6EE7B7">BASIC_CLUSTER • $0</text>
+
+  <text x="952" y="548" class="mono">API Endpoint:  10.0.3.x:6443</text>
+  <text x="952" y="568" class="mono">Control Port:  TCP 12250</text>
+  <text x="952" y="588" class="mono">Public IP:     Disabled</text>
+  <rect x="952" y="606" width="236" height="40" rx="8" fill="#0D1226" stroke="#4F46E5" stroke-opacity="0.6"/>
+  <text x="1070" y="623" text-anchor="middle" class="pill-text" fill="#C7D2FE">nsg-oke-api-private</text>
+  <text x="1070" y="638" text-anchor="middle" class="card-sub">Ingress restricted to 10.0.2.0/24</text>
+
+  <!-- Private NFSv4 Summary Card -->
+  <rect x="916" y="704" width="308" height="122" rx="14" fill="url(#cardEmerald)" stroke="#10B981" stroke-opacity="0.6" stroke-width="1.3"/>
+  <text x="936" y="732" class="card-title" fill="#6EE7B7">Private NFSv4 Storage Channel</text>
+  <text x="936" y="754" class="mono">Worker (10.0.2.0/24) → x86-vpn:2049</text>
+  <text x="936" y="775" class="card-sub">• Export: /srv/nfs/k8s (50 GB ext4)</text>
+  <text x="936" y="793" class="card-sub">• Paravirtualized /dev/oracleoci/oraclevdb</text>
+  <text x="936" y="811" class="card-sub">• Ready for Kubernetes PersistentVolumes</text>
+
+  <!-- ==================== RIGHT COLUMN: OCI MANAGED SERVICES ==================== -->
+  <!-- Card: OCI Bastion Service -->
+  <g filter="url(#shadow)">
+    <rect x="1298" y="148" width="266" height="266" rx="14" fill="url(#cardDark)" stroke="#F59E0B" stroke-opacity="0.75" stroke-width="1.4"/>
+    <circle cx="1330" cy="184" r="16" fill="#451A03" stroke="#F59E0B" stroke-width="1.2"/>
+    <path d="M1324 184 h10 m-4-4 l4 4 -4 4" fill="none" stroke="#FCD34D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="1356" y="182" class="card-title">OCI Bastion Service</text>
+    <text x="1356" y="199" class="card-sub">Managed Always Free ($0)</text>
+
+    <rect x="1314" y="214" width="234" height="24" rx="6" fill="#451A03" fill-opacity="0.6" stroke="#D97706" stroke-opacity="0.7"/>
+    <text x="1431" y="230" text-anchor="middle" class="pill-text" fill="#FDE68A">Zero-Trust Port-Forwarding</text>
+
+    <text x="1318" y="264" class="mono" fill="#FDE68A">• TCP 6443 → OKE Private API</text>
+    <text x="1318" y="286" class="mono">• SSH 22   → Worker (opc)</text>
+    <text x="1318" y="308" class="mono">• SSH 22   → x86-vpn (ubuntu)</text>
+
+    <rect x="1314" y="328" width="234" height="68" rx="8" fill="#0B1120" stroke="#334155"/>
+    <text x="1326" y="348" class="pill-text" fill="#E2E8F0">Admin CLI Helper:</text>
+    <text x="1326" y="367" class="mono" fill="#FCD34D">./scripts/ssh-connect.sh</text>
+    <text x="1326" y="384" class="card-sub">Targets: oke-api | worker | vpn</text>
+  </g>
+
+  <!-- Card: OCI Object Storage -->
+  <g filter="url(#shadow)">
+    <rect x="1298" y="468" width="266" height="176" rx="14" fill="url(#cardDark)" stroke="#FB923C" stroke-opacity="0.7" stroke-width="1.3"/>
+    <circle cx="1330" cy="504" r="16" fill="#431407" stroke="#FB923C" stroke-width="1.2"/>
+    <ellipse cx="1330" cy="498" rx="8" ry="3.2" fill="none" stroke="#FDBA74" stroke-width="1.4"/>
+    <path d="M1322 498 v11 c0 1.8 3.6 3.2 8 3.2 s8-1.4 8-3.2 v-11" fill="none" stroke="#FDBA74" stroke-width="1.4"/>
+    <text x="1356" y="502" class="card-title">OCI Object Storage</text>
+    <text x="1356" y="519" class="card-sub">Terraform Remote Backend</text>
+
+    <rect x="1314" y="536" width="234" height="26" rx="6" fill="#431407" fill-opacity="0.55" stroke="#EA580C" stroke-opacity="0.6"/>
+    <text x="1431" y="553" text-anchor="middle" class="mono" fill="#FED7AA">tf-state-lock-blog</text>
+
+    <text x="1318" y="588" class="card-sub">• Native OCI Backend</text>
+    <text x="1318" y="608" class="card-sub">• Atomic State Locking</text>
+    <text x="1318" y="628" class="card-sub">• 20 GB Always Free Tier</text>
+  </g>
+
+  <!-- Card: DevOps / Admin -->
+  <g filter="url(#shadow)">
+    <rect x="1298" y="694" width="266" height="132" rx="14" fill="url(#cardDark)" stroke="#64748B" stroke-opacity="0.7" stroke-width="1.2"/>
+    <text x="1318" y="724" class="card-title">DevOps / Administrator</text>
+    <text x="1318" y="744" class="card-sub">Local kubectl + SSH via Bastion</text>
+    <rect x="1314" y="758" width="234" height="50" rx="8" fill="#0B1120" stroke="#334155"/>
+    <text x="1326" y="778" class="mono" fill="#93C5FD">127.0.0.1:6443 ⇄ 10.0.3.x:6443</text>
+    <text x="1326" y="796" class="card-sub">Transitory 3h Bastion Sessions</text>
+  </g>
+
+  <!-- ==================== ANIMATED FLOW CONNECTORS ==================== -->
+  <!-- 1. GitHub Actions -> Terraform -->
+  <path d="M 167 234 L 167 276" fill="none" stroke="#A855F7" stroke-width="2" class="flow-med" marker-end="url(#arrowPurple)"/>
+
+  <!-- 2. Terraform -> OCI VCN -->
+  <path d="M 298 335 L 346 335" fill="none" stroke="#A855F7" stroke-width="2" class="flow-med" marker-end="url(#arrowPurple)"/>
+  <rect x="301" y="314" width="28" height="15" rx="3" fill="#090E1A" fill-opacity="0.92"/>
+  <text x="315" y="325" text-anchor="middle" class="edge-label" fill="#D8B4FE">API</text>
+
+  <!-- 3. Web Users -> Internet Gateway -> Reserved IP -> OKE LB -->
+  <path d="M 298 506 L 326 506 L 326 270 L 388 270" fill="none" stroke="#38BDF8" stroke-width="2.2" class="flow-fast" marker-end="url(#arrowCyan)"/>
+  <path d="M 526 270 L 544 270" fill="none" stroke="#38BDF8" stroke-width="2.2" marker-end="url(#arrowCyan)"/>
+  <path d="M 692 270 L 710 270" fill="none" stroke="#38BDF8" stroke-width="2.2" marker-end="url(#arrowCyan)"/>
+
+  <!-- 4. OKE LB -> ARM Worker (NodePorts) -->
+  <path d="M 809 350 L 809 442" fill="none" stroke="#38BDF8" stroke-width="2.2" class="flow-fast" marker-end="url(#arrowCyan)"/>
+  <rect x="742" y="378" width="134" height="18" rx="4" fill="#090E1A" fill-opacity="0.9"/>
+  <text x="809" y="391" text-anchor="middle" class="edge-label" fill="#7DD3FC">NodePorts 30000-32767</text>
+
+  <!-- 5. WireGuard Peers -> x86-vpn (routed cleanly below VCN left margin into Public Subnet) -->
+  <path d="M 298 696 L 336 696 L 336 862 L 1266 862 L 1266 262 L 1212 262" fill="none" stroke="#34D399" stroke-width="2" class="flow-med" marker-end="url(#arrowEmerald)"/>
+  <rect x="724" y="852" width="186" height="18" rx="4" fill="#090E1A"/>
+  <text x="817" y="865" text-anchor="middle" class="edge-label" fill="#6EE7B7">WireGuard UDP 51820 &amp; DDNS</text>
+
+  <!-- 6. OKE Worker <-> OKE Basic Control Plane (6443 / 12250 / 10250) -->
+  <path d="M 874 560 L 928 560" fill="none" stroke="#60A5FA" stroke-width="2.4" class="flow-fast" marker-start="url(#arrowBlue)" marker-end="url(#arrowBlue)"/>
+  <rect x="866" y="534" width="76" height="17" rx="4" fill="#090E1A" fill-opacity="0.95" stroke="#1E3A8A" stroke-width="0.8"/>
+  <text x="904" y="546" text-anchor="middle" class="edge-label" font-size="9.5" fill="#93C5FD">6443 / 10250</text>
+
+  <!-- 7. OKE Worker -> x86-vpn NFSv4 (TCP 2049) -->
+  <path d="M 874 470 L 904 470 L 904 388 L 1068 388 L 1068 356" fill="none" stroke="#34D399" stroke-width="2.2" class="flow-fast" marker-end="url(#arrowEmerald)"/>
+  <rect x="936" y="378" width="114" height="18" rx="4" fill="#090E1A" fill-opacity="0.95"/>
+  <text x="993" y="391" text-anchor="middle" class="edge-label" fill="#6EE7B7">NFSv4 TCP 2049</text>
+
+  <!-- 8. OKE Worker -> NAT GW & Service GW -->
+  <path d="M 510 680 L 510 698" fill="none" stroke="#94A3B8" stroke-width="1.8" marker-end="url(#arrowSlate)"/>
+  <path d="M 758 680 L 758 698" fill="none" stroke="#818CF8" stroke-width="1.8" marker-end="url(#arrowBlue)"/>
+
+  <!-- 9. Bastion -> x86-vpn (SSH 22) -->
+  <path d="M 1298 222 L 1212 222" fill="none" stroke="#F59E0B" stroke-width="2" class="flow-slow" marker-end="url(#arrowAmber)"/>
+  <text x="1256" y="213" text-anchor="middle" class="edge-label" fill="#FCD34D">SSH 22</text>
+
+  <!-- 10. Bastion -> OKE Private API (TCP 6443) -->
+  <path d="M 1298 346 L 1276 346 L 1276 560 L 1212 560" fill="none" stroke="#F59E0B" stroke-width="2" class="flow-slow" marker-end="url(#arrowAmber)"/>
+  <rect x="1238" y="454" width="60" height="18" rx="4" fill="#090E1A"/>
+  <text x="1268" y="467" text-anchor="middle" class="edge-label" fill="#FCD34D">TCP 6443</text>
+
+  <!-- 11. DevOps -> Bastion -->
+  <path d="M 1564 760 L 1582 760 L 1582 280 L 1570 280" fill="none" stroke="#F59E0B" stroke-width="2" class="flow-slow" marker-end="url(#arrowAmber)"/>
+
+  <!-- 12. VCN / Terraform -> Object Storage (State) -->
+  <path d="M 1248 594 L 1292 594" fill="none" stroke="#A855F7" stroke-width="1.8" class="flow-slow" marker-end="url(#arrowPurple)"/>
+
+  <!-- ==================== FOOTER LEGEND ==================== -->
+  <rect x="36" y="886" width="1528" height="36" rx="10" fill="#0F172A" fill-opacity="0.85" stroke="#1E293B"/>
+  <g transform="translate(64, 908)">
+    <line x1="0" y1="-4" x2="26" y2="-4" stroke="#A855F7" stroke-width="2.2" stroke-dasharray="6 4"/>
+    <text x="34" y="0" class="card-sub">CI/CD OIDC &amp; Remote State</text>
+
+    <line x1="226" y1="-4" x2="252" y2="-4" stroke="#38BDF8" stroke-width="2.2" stroke-dasharray="6 4"/>
+    <text x="260" y="0" class="card-sub">Public Web / OKE Load Balancer</text>
+
+    <line x1="486" y1="-4" x2="512" y2="-4" stroke="#60A5FA" stroke-width="2.2" stroke-dasharray="6 4"/>
+    <text x="520" y="0" class="card-sub">OKE Control Plane &amp; Service GW</text>
+
+    <line x1="752" y1="-4" x2="778" y2="-4" stroke="#34D399" stroke-width="2.2" stroke-dasharray="6 4"/>
+    <text x="786" y="0" class="card-sub">WireGuard VPN (51820) &amp; Private NFSv4 (2049)</text>
+
+    <line x1="1090" y1="-4" x2="1116" y2="-4" stroke="#F59E0B" stroke-width="2.2" stroke-dasharray="6 4"/>
+    <text x="1124" y="0" class="card-sub">OCI Bastion Zero-Trust Tunnel (6443 / 22)</text>
+  </g>
+</svg>
