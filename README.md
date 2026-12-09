@@ -38,57 +38,32 @@ O projeto adota os mais elevados padrões de **segurança em nuvem**: autentica�
 
 ---
 
-## ⚖️ Load Balancer Custo Zero ($0) Gerenciado pelo OKE
+## ⚖️ Ingress Controller (`ingress-nginx`) & Load Balancer Custo Zero ($0) no OKE
 
-O IP Público Fixo Reservado (`pip-blog-do-zeca-fixed`) é mantido pelo Terraform e exposto no output `load_balancer_public_ip`. O Load Balancer em si é provisionado pelo **OCI Cloud Controller Manager (CCM)** do OKE ao criar um `Service` do tipo `LoadBalancer`.
+O IP Público Fixo Reservado (`pip-blog-do-zeca-fixed`) é mantido pelo Terraform na stack raiz (`terraform.tfstate`) e exposto no output `load_balancer_public_ip`. O **`ingress-nginx`** (Deployment, IngressClass, RBAC e `Service` `LoadBalancer` já com o `selector` correto e annotations gratuitas) é declarado como código via **Terraform (`hashicorp/helm`)** na stack dedicada [`k8s-addons/`](k8s-addons/ingress_nginx.tf).
+
+Essa separação em duas camadas mantém o state de addons Kubernetes (`k8s-addons.tfstate`) isolado da stack raiz de infraestrutura OCI — permitindo que o GitHub Actions execute `terraform apply` na infra sem depender de túnel privado para a API do OKE, enquanto `k8s-addons/` lê automaticamente o IP reservado via `terraform_remote_state`.
 
 > [!WARNING]
-> **Trava obrigatória de custo zero**: nunca crie um `Service` `LoadBalancer` no OKE sem annotations de shape/tipo — o padrão do OKE CCM é `100Mbps`, que gera cobrança. Utilize uma das duas opções gratuitas abaixo:
+> **Trava obrigatória de custo zero**: nunca provisione um `Service` `LoadBalancer` no OKE sem annotations de shape/tipo — o padrão do OKE CCM é `100Mbps`, que gera cobrança. A stack `k8s-addons/` aplica automaticamente as travas gratuitas para a opção escolhida (`nlb` ou `flexible`).
 
-### Opção A — Network Load Balancer (Recomendado: $0, L4 TCP Passthrough, sem teto de 10 Mbps)
-```yaml
-apiVersion: v1
-kind: Service
-metadata:
-  name: ingress-nginx-controller
-  namespace: ingress-nginx
-  annotations:
-    oci.oraclecloud.com/load-balancer-type: "nlb"
-    oci-network-load-balancer.oraclecloud.com/security-list-management-mode: "None"
-spec:
-  type: LoadBalancer
-  loadBalancerIP: "<IP_DO_OUTPUT_load_balancer_public_ip>"
-  ports:
-    - name: http
-      port: 80
-      targetPort: 80
-    - name: https
-      port: 443
-      targetPort: 443
+### Provisionamento declarativo via Terraform (`k8s-addons/`)
+
+Com o túnel OKE ativo (`./scripts/ssh-connect.sh oke-api start`) e o `~/.kube/config` apontando para `https://127.0.0.1:6443`:
+
+```bash
+cd k8s-addons
+terraform init
+
+# Opção A (Padrão / Recomendada) — Network Load Balancer ($0, L4 TCP Passthrough, sem teto de 10 Mbps)
+terraform apply
+
+# Opção B (Alternativa) — Flexible Load Balancer (10 Mbps Always Free)
+terraform apply -var="load_balancer_type=flexible"
 ```
 
-### Opção B — Flexible Load Balancer (10 Mbps Always Free)
-```yaml
-apiVersion: v1
-kind: Service
-metadata:
-  name: ingress-nginx-controller
-  namespace: ingress-nginx
-  annotations:
-    service.beta.kubernetes.io/oci-load-balancer-shape: "flexible"
-    service.beta.kubernetes.io/oci-load-balancer-shape-flex-min: "10"
-    service.beta.kubernetes.io/oci-load-balancer-shape-flex-max: "10"
-spec:
-  type: LoadBalancer
-  loadBalancerIP: "<IP_DO_OUTPUT_load_balancer_public_ip>"
-  ports:
-    - name: http
-      port: 80
-      targetPort: 80
-    - name: https
-      port: 443
-      targetPort: 443
-```
+> [!NOTE]
+> Com `externalTrafficPolicy: Cluster`, o OCI CCM configura automaticamente o NLB sem preservação de IP de origem (SNAT via subnet pública `10.0.1.0/24`, compatível com a NSG `nsg-blog-do-zeca-k8s`) e dispensa a annotation `is-preserve-source` (aceita apenas quando `externalTrafficPolicy: Local`).
 
 ---
 
@@ -141,6 +116,12 @@ oci-iac/
 ├── .github/
 │   └── workflows/
 │       └── main.yaml               # Pipeline CI/CD GitHub Actions com OIDC Token Exchange
+├── k8s-addons/                     # Stack Terraform dedicada para addons K8s (state k8s-addons.tfstate)
+│   ├── backend.tf                  # Backend nativo OCI Object Storage isolado para addons
+│   ├── ingress_nginx.tf            # helm_release do ingress-nginx (NLB/Flexible Always Free + IP fixo)
+│   ├── outputs.tf                  # Outputs da release ingress-nginx e IP do Load Balancer
+│   ├── provider.tf                 # Provider hashicorp/helm conectado via túnel OCI Bastion
+│   └── variables.tf                # Variáveis (load_balancer_type, chart version, replicas)
 ├── module.k8s-arm/                 # Módulo OKE Basic Cluster (ARM64 Always Free)
 │   ├── load_balancer.tf            # IP Público Fixo Reservado para o OKE CCM
 │   ├── main.tf                     # Entrypoint do módulo OKE
