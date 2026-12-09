@@ -20,4 +20,4 @@ if ! (echo >/dev/tcp/127.0.0.1/"${LOCAL_OKE_PORT}") 2>/dev/null; then
     "${SCRIPT_DIR}/ssh-connect.sh" oke-api start >&2
 fi
 
-exec kubectl --server="https://127.0.0.1:${LOCAL_OKE_PORT}" --insecure-skip-tls-verify "$@"
+exec kubectl --server="https://127.0.0.1:${LOCAL_OKE_PORT}" "$@"

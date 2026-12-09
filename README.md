@@ -178,18 +178,24 @@ oci-iac/
 Nenhuma porta SSH (TCP 22) nem a API do Kubernetes (TCP 6443) são expostas para a internet. Todo acesso administrativo é intermediado pelo **OCI Bastion Service** através dos scripts [`scripts/ssh-connect.sh`](file:///home/guilermiii/github/oci-iac/scripts/ssh-connect.sh) e [`scripts/oke-kubectl.sh`](file:///home/guilermiii/github/oci-iac/scripts/oke-kubectl.sh):
 
 ```bash
-# 1. Gerar kubeconfig do OKE (executar uma vez)
+# 1. Gerar kubeconfig do OKE e apontar o servidor para o túnel local (executar uma vez)
+#    (o certificado TLS do OKE já inclui 127.0.0.1 no SAN, mantendo validação TLS completa)
 $(terraform output -raw oke_kubeconfig_command)
+kubectl config set-cluster "$(kubectl config view --minify -o jsonpath='{.clusters[0].name}')" \
+  --server=https://127.0.0.1:6443
 
-# 2. Operar o cluster com auto-start do túnel em background (sem travar terminal!)
+# 2. Subir o túnel em background e usar kubectl/helm/k9s normalmente
+./scripts/ssh-connect.sh oke-api start    # sobe o túnel em background (TTL até 3h)
+kubectl get nodes -o wide
+kubectl get pods -A
+
+# Alternativa: wrapper com auto-start do túnel em background (sem travar terminal)
 ./scripts/oke-kubectl.sh get nodes -o wide
-./scripts/oke-kubectl.sh get pods -A
 
 # Dica: crie um alias no seu ~/.bashrc ou ~/.zshrc
 # alias koke='/caminho/para/oci-iac/scripts/oke-kubectl.sh'
 
-# 3. Controlar manualmente o túnel em background (ControlMaster, TTL até 3h)
-./scripts/ssh-connect.sh oke-api start    # sobe o túnel em background e libera o terminal
+# 3. Gerenciar o túnel em background (ControlMaster)
 ./scripts/ssh-connect.sh oke-api status   # verifica se o túnel está ativo
 ./scripts/ssh-connect.sh oke-api stop     # encerra o túnel com segurança
 

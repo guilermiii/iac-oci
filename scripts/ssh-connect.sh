@@ -280,6 +280,20 @@ if [[ -z "${BASTION_USER_HOST}" || "${BASTION_USER_HOST}" != *"@"* ]]; then
 fi
 
 # Modo Túnel para OKE Private API Endpoint (porta 6443)
+warn_if_kubeconfig_uses_private_ip() {
+    command -v kubectl >/dev/null 2>&1 || return 0
+    local current_server current_cluster
+    current_server=$(kubectl config view --minify -o jsonpath='{.clusters[0].cluster.server}' 2>/dev/null || true)
+    if [[ "${current_server}" == "https://${TARGET_IP}:${TARGET_PORT}" ]]; then
+        current_cluster=$(kubectl config view --minify -o jsonpath='{.clusters[0].name}' 2>/dev/null || true)
+        if [[ -n "${current_cluster}" ]]; then
+            echo "⚠️  Seu ~/.kube/config ainda aponta para ${current_server}."
+            echo "💡 Para usar 'kubectl', 'helm' e 'k9s' diretamente pelo túnel, execute uma vez:"
+            echo "   kubectl config set-cluster ${current_cluster} --server=https://127.0.0.1:${LOCAL_OKE_PORT}"
+        fi
+    fi
+}
+
 if [[ "${MODE}" == "tunnel" ]]; then
     if [[ "${TUNNEL_ACTION}" == "start" ]]; then
         echo "🟢 Iniciando túnel em background 127.0.0.1:${LOCAL_OKE_PORT} -> ${TARGET_IP}:${TARGET_PORT} (ControlMaster)..."
@@ -318,7 +332,8 @@ if [[ "${MODE}" == "tunnel" ]]; then
         for _ in $(seq 1 10); do
             if is_tunnel_active; then
                 echo "✅ Túnel OKE ativo em background (127.0.0.1:${LOCAL_OKE_PORT}, TTL até 3h)."
-                echo "💡 Use './scripts/oke-kubectl.sh get nodes' ou './scripts/ssh-connect.sh oke-api stop' para encerrar."
+                warn_if_kubeconfig_uses_private_ip
+                echo "💡 Use 'kubectl get nodes' (ou './scripts/oke-kubectl.sh get nodes') e './scripts/ssh-connect.sh oke-api stop' para encerrar."
                 exit 0
             fi
             sleep 1
@@ -330,7 +345,8 @@ if [[ "${MODE}" == "tunnel" ]]; then
 
     # Modo foreground (padrão sem subcomando)
     echo "🟢 Abrindo túnel seguro 127.0.0.1:${LOCAL_OKE_PORT} -> ${TARGET_IP}:${TARGET_PORT} via Bastion..."
-    echo "💡 Em outro terminal, execute: ./scripts/oke-kubectl.sh get nodes"
+    warn_if_kubeconfig_uses_private_ip
+    echo "💡 Em outro terminal, execute: kubectl get nodes (ou ./scripts/oke-kubectl.sh get nodes)"
     echo "⏹️  Pressione Ctrl+C para encerrar o túnel."
 
     MAX_TUNNEL_RETRIES=5
