@@ -16,8 +16,8 @@ O projeto adota os mais elevados padrões de **segurança em nuvem**: autentica�
 ## 🏗️ Arquitetura da Solução
 
 <p align="center">
-  <a href="https://raw.githubusercontent.com/guilermiii/iac-oci/main/assets/architecture-dark-2026.svg" target="_blank" title="Clique na imagem para ampliar">
-    <img src="assets/architecture-dark-2026.svg" alt="Arquitetura OCI Always Free 2026 com OKE Basic Cluster, Worker ARM64, x86-vpn com NFSv4 e GitOps OIDC" width="100%">
+  <a href="https://raw.githubusercontent.com/guilermiii/iac-oci/main/assets/architecture-2026.svg" target="_blank" title="Clique na imagem para ampliar">
+    <img src="assets/architecture-2026.svg" alt="Arquitetura OCI Always Free 2026 com OKE Basic Cluster, Worker ARM64, x86-vpn com NFSv4 e GitOps OIDC" width="100%">
   </a>
 </p>
 

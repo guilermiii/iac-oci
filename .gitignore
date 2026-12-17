@@ -1,5 +1,6 @@
 assets/*
-!assets/architecture-dark-2026.svg
+!assets/architecture-2026.svg
+!assets/architecture-2d.png
 docs/
 # Local .terraform directories
 **/.terraform/*
